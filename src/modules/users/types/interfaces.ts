@@ -1,0 +1,47 @@
+// repositories
+
+import { ResponseUserDto, User } from './entities';
+
+// user repo
+export interface IUserRepo {
+  create(data: Pick<User, 'email' | 'name' | 'password'>): Promise<User>;
+  update(
+    id: User['id'],
+    data: Partial<Pick<User, 'email' | 'name' | 'password'>>,
+  ): Promise<User>;
+  getById(id: User['id']): Promise<User>;
+  getByEmail(email: User['email']): Promise<User>;
+  deleteById(id: User['id']): Promise<User>;
+}
+
+// user service
+export interface IUserService {
+  create(data: Pick<User, 'email' | 'name' | 'password'>): Promise<User>;
+  update(
+    id: User['id'],
+    data: Partial<
+      Pick<User, 'email' | 'name'> & {
+        newPassword: string;
+        currentPassword: string;
+      }
+    >,
+  ): Promise<User>;
+  getById(id: User['id']): Promise<User>;
+  getByEmail(email: User['email']): Promise<User>;
+  deleteById(id: User['id']): Promise<User>;
+}
+
+// user controller
+export interface IUserController {
+  update(
+    id: User['id'],
+    data: Partial<
+      Pick<User, 'email' | 'name'> & {
+        newPassword: string;
+        currentPassword: string;
+      }
+    >,
+  ): ResponseUserDto;
+  getById(id: User['id']): ResponseUserDto;
+  deleteById(id: User['id']): ResponseUserDto;
+}
