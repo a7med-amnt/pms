@@ -28,7 +28,7 @@ export interface IUserService {
   ): Promise<User>;
   getById(id: User['id']): Promise<User>;
   getByEmail(email: User['email']): Promise<User>;
-  deleteById(id: User['id']): Promise<User>;
+  deleteById(id: User['id'], passowrd: User['password']): Promise<User>;
 }
 
 // user controller
@@ -43,5 +43,5 @@ export interface IUserController {
     >,
   ): ResponseUserDto;
   getById(id: User['id']): ResponseUserDto;
-  deleteById(id: User['id']): ResponseUserDto;
+  deleteById(id: User['id'], passowrd: Pick<User, 'password'>): ResponseUserDto;
 }

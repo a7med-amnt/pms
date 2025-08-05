@@ -44,3 +44,9 @@ export class CreateUserDto {
   @Length(5, 15)
   password: string;
 }
+
+export class DeleteUserDto {
+  @IsString()
+  @Length(5, 15)
+  password: string;
+}

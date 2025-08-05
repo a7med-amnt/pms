@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -6,17 +7,23 @@ import {
 import { UsersRepo } from './users.repo';
 import { IUserService } from './types/interfaces';
 import { User } from './types/entities';
+import { I18nService } from 'nestjs-i18n';
+import bcrypt from 'bcryptjs';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class UsersService implements IUserService {
-  constructor(private readonly repo: UsersRepo) {}
+  constructor(
+    private readonly repo: UsersRepo,
+    private readonly i18n: I18nService,
+    private readonly config: ConfigService,
+  ) {}
 
   async create(data: Pick<User, 'email' | 'name' | 'password'>): Promise<User> {
-    // check user if exsist
+    // check email if exsist
     try {
       await this.getByEmail(data.email);
-      // @to-do translation
-      throw new ConflictException('email already exsist');
+      throw new ConflictException(this.i18n.t('user.email_exists'));
     } catch (error) {
       if (!(error instanceof NotFoundException)) {
         console.log(error);
@@ -24,7 +31,12 @@ export class UsersService implements IUserService {
       }
     }
 
-    // @to-do hash password
+    // hash password
+    data.password = await bcrypt.hash(
+      data.password,
+      this.config.get('BCRYPTJS_HASH_SALT') || 10,
+    );
+
     // call repo
     return await this.repo.create(data);
   }
@@ -38,57 +50,82 @@ export class UsersService implements IUserService {
       }
     >,
   ): Promise<User> {
-    // get user
+    // check user if exists
     const user = await this.getById(id);
-    // check if exsist. @to-do add translation
-    if (!user) throw new NotFoundException('user not found');
-    // check policies @to-do
+    const newDataToSave: Partial<Pick<User, 'email' | 'password' | 'name'>> =
+      {};
+
     // email if exsist in request data & database
     if (data.email) {
-      const isEmailAlreadyExsist = await this.getByEmail(data.email);
-      // @to-do add translation
-      if (isEmailAlreadyExsist) throw new ConflictException();
+      try {
+        await this.getByEmail(data.email);
+
+        throw new ConflictException(this.i18n.t('user.email_exists'));
+      } catch (error) {
+        if (!(error instanceof NotFoundException)) {
+          console.log(error);
+          throw error;
+        }
+        newDataToSave.email = data.email;
+      }
     }
-    // check currentPassword & newPassword if exsist & create hashed password
-    if (
-      (data.currentPassword && !data.newPassword) ||
-      (!data.currentPassword && data.newPassword)
-    )
-      // @to-do add translation
-      throw new ConflictException();
+
+    // check currentPassword & newPassword if exists & create hashed password
+    // check new password
+    if (data.currentPassword && !data.newPassword)
+      throw new ConflictException(
+        this.i18n.t('user.both_password_required_but_found_just_new_password'),
+      );
+
+    // check current password
+    if (!data.currentPassword && data.newPassword)
+      throw new ConflictException(
+        this.i18n.t(
+          'user.both_password_required_but_found_just_current_password',
+        ),
+      );
 
     if (data.currentPassword && data.newPassword) {
-      // @to-do compare currentPassword with userDataPassword
+      // compare currentPassword with userDataPassword
+      try {
+        await bcrypt.compare(user.password, data.currentPassword);
+      } catch (error) {
+        console.log(error);
+        throw new BadRequestException(this.i18n.t('incorrect_password'));
+      }
+
       // hash newPassword
+      newDataToSave.password = await bcrypt.hash(
+        data.newPassword,
+        this.config.get('BCRYPTJS_HASH_SALT') || 10,
+      );
     }
 
     // call repo
-    return this.repo.update(id, {
-      name: data.name || undefined,
-      email: data.email || undefined,
-      password: data.newPassword || undefined,
-    });
+    return this.repo.update(id, newDataToSave);
   }
 
   async getById(id: User['id']): Promise<User> {
     // call repo
-    try {
-      return await this.repo.getById(id);
-    } catch (error) {
-      console.log(error);
-      throw new NotFoundException('user not found');
-    }
+    return await this.repo.getById(id);
   }
+
   async getByEmail(email: User['email']): Promise<User> {
     // call repo
+    return await this.repo.getByEmail(email);
+  }
+
+  async deleteById(id: User['id'], passowrd: User['password']): Promise<User> {
+    // get user
+    const user = await this.getById(id);
+
+    // check password by compare
     try {
-      return await this.repo.getByEmail(email);
+      await bcrypt.compare(passowrd, user.password);
     } catch (error) {
       console.log(error);
-      throw new NotFoundException('user not found');
+      throw new BadRequestException(this.i18n.t('user.incorrect_password'));
     }
-  }
-  async deleteById(id: User['id']): Promise<User> {
     // call repo
     return await this.repo.deleteById(id);
   }

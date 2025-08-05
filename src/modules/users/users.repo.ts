@@ -1,30 +1,88 @@
-import { Injectable } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { IUserRepo } from './types/interfaces';
 import { User } from './types/entities';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
+import { I18nService } from 'nestjs-i18n';
 
 @Injectable()
 export class UsersRepo implements IUserRepo {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly i18n: I18nService,
+  ) {}
+
   async create(data: Pick<User, 'email' | 'name' | 'password'>): Promise<User> {
-    return await this.prisma.user.create({ data });
+    try {
+      return await this.prisma.user.create({ data });
+    } catch (error) {
+      console.log(error);
+      throw new InternalServerErrorException(
+        this.i18n.t('common.database.error'),
+      );
+    }
   }
 
   async update(
     id: User['id'],
     data: Partial<Pick<User, 'email' | 'name' | 'password'>>,
   ): Promise<User> {
-    return await this.prisma.user.update({ where: { id }, data });
+    try {
+      return await this.prisma.user.update({ where: { id }, data });
+    } catch (error) {
+      console.log(error);
+      throw new InternalServerErrorException(
+        this.i18n.t('common.database.error'),
+      );
+    }
   }
+
   async getById(id: User['id']): Promise<User> {
-    return await this.prisma.user.findUniqueOrThrow({ where: { id } });
+    try {
+      return await this.prisma.user.findUniqueOrThrow({ where: { id } });
+    } catch (error) {
+      console.log(error);
+      if (
+        error instanceof PrismaClientKnownRequestError &&
+        'P2025' == error.code
+      ) {
+        throw new NotFoundException(this.i18n.t('user.not_found'));
+      }
+      throw new InternalServerErrorException(
+        this.i18n.t('common.database.error'),
+      );
+    }
   }
 
   async getByEmail(email: User['email']): Promise<User> {
-    return await this.prisma.user.findUniqueOrThrow({ where: { email } });
+    try {
+      return await this.prisma.user.findUniqueOrThrow({ where: { email } });
+    } catch (error) {
+      console.log(error);
+      if (
+        error instanceof PrismaClientKnownRequestError &&
+        'P2025' == error.code
+      ) {
+        throw new NotFoundException(this.i18n.t('user.not_found'));
+      }
+      throw new InternalServerErrorException(
+        this.i18n.t('common.database.error'),
+      );
+    }
   }
 
   async deleteById(id: User['id']): Promise<User> {
-    return await this.prisma.user.delete({ where: { id } });
+    try {
+      return await this.prisma.user.delete({ where: { id } });
+    } catch (error) {
+      console.log(error);
+      throw new InternalServerErrorException(
+        this.i18n.t('common.database.error'),
+      );
+    }
   }
 }

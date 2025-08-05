@@ -10,7 +10,7 @@ import {
 import { UsersService } from './users.service';
 import { IUserController } from './types/interfaces';
 import { User, ResponseUserDto } from './types/entities';
-import { UpdateUserDto } from './users.dto';
+import { DeleteUserDto, UpdateUserDto } from './users.dto';
 
 @Controller('users')
 export class UsersController implements IUserController {
@@ -33,21 +33,22 @@ export class UsersController implements IUserController {
   }
 
   @Get(':id')
-  async getById(@Param(ParseUUIDPipe) id: User['id']): ResponseUserDto {
+  async getById(@Param('id', ParseUUIDPipe) id: User['id']): ResponseUserDto {
     const user = await this.users.getById(id);
-    if (user)
-      return {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        createdAt: user.createdAt,
-        updateAt: user.updateAt,
-      };
-    else return null;
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      createdAt: user.createdAt,
+      updateAt: user.updateAt,
+    };
   }
 
   @Delete(':id')
-  async deleteById(id: User['id']): ResponseUserDto {
-    return await this.users.deleteById(id);
+  async deleteById(
+    @Param('id', ParseUUIDPipe) id: User['id'],
+    @Body() data: DeleteUserDto,
+  ): ResponseUserDto {
+    return await this.users.deleteById(id, data.password);
   }
 }
