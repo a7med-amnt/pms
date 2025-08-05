@@ -8,7 +8,7 @@ import { UsersRepo } from './users.repo';
 import { IUserService } from './types/interfaces';
 import { User } from './types/entities';
 import { I18nService } from 'nestjs-i18n';
-import bcrypt from 'bcryptjs';
+import * as bcrypt from 'bcryptjs';
 import { ConfigService } from '@nestjs/config';
 
 @Injectable()
@@ -23,6 +23,7 @@ export class UsersService implements IUserService {
     // check email if exsist
     try {
       await this.getByEmail(data.email);
+
       throw new ConflictException(this.i18n.t('user.email_exists'));
     } catch (error) {
       if (!(error instanceof NotFoundException)) {
@@ -32,10 +33,12 @@ export class UsersService implements IUserService {
     }
 
     // hash password
-    data.password = await bcrypt.hash(
-      data.password,
-      this.config.get('BCRYPTJS_HASH_SALT') || 10,
-    );
+    data.password = await bcrypt.hash(data.password, bcrypt.genSaltSync());
+    // try {
+    // } catch (error) {
+    //   console.log(this.config.get('BCRYPTJS_HASH_SALT'));
+    //   throw new BadRequestException();
+    // }
 
     // call repo
     return await this.repo.create(data);

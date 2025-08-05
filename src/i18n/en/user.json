@@ -11,8 +11,8 @@
   "username_exists": "Username already exists",
   "invalid_credentials": "Invalid email or password",
   "unauthorized": "You are not authorized to perform this action",
-  "login_success": "Logged in successfully",
-  "logout_success": "Logged out successfully",
+  "signin_success": "signed in successfully",
+  "signout_success": "signed out successfully",
   "both_password_required_but_found_just_current_password": "Both current and new passowrd are required but found just current passowrd",
   "both_password_required_but_found_just_new_password": "Both current and new passowrd are required but found just new passowrd",
   "incorrect_password": "Incorrect password"
