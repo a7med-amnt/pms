@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 import { UsersRepo } from './users.repo';
@@ -33,12 +34,17 @@ export class UsersService implements IUserService {
     }
 
     // hash password
-    data.password = await bcrypt.hash(data.password, bcrypt.genSaltSync());
-    // try {
-    // } catch (error) {
-    //   console.log(this.config.get('BCRYPTJS_HASH_SALT'));
-    //   throw new BadRequestException();
-    // }
+    try {
+      data.password = await bcrypt.hash(
+        data.password,
+        +this.config.get('BCRYPTJS_HASH_SALT'),
+      );
+    } catch (error) {
+      console.log(error);
+      throw new InternalServerErrorException(
+        this.i18n.t('common.server.error.hash_password'),
+      );
+    }
 
     // call repo
     return await this.repo.create(data);
@@ -98,10 +104,17 @@ export class UsersService implements IUserService {
       }
 
       // hash newPassword
-      newDataToSave.password = await bcrypt.hash(
-        data.newPassword,
-        this.config.get('BCRYPTJS_HASH_SALT') || 10,
-      );
+      try {
+        newDataToSave.password = await bcrypt.hash(
+          data.newPassword,
+          +this.config.get('BCRYPTJS_HASH_SALT'),
+        );
+      } catch (error) {
+        console.log(error);
+        throw new InternalServerErrorException(
+          this.i18n.t('common.server.error.hash_password'),
+        );
+      }
     }
 
     // call repo

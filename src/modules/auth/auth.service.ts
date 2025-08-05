@@ -3,7 +3,7 @@ import { IAuthService } from './types/interfaces';
 import { User } from '../users/types/entities';
 import { UsersService } from '../users/users.service';
 import { I18nService } from 'nestjs-i18n';
-import bcrypt from 'bcryptjs';
+import * as bcrypt from 'bcryptjs';
 import { JwtService } from '@nestjs/jwt';
 
 @Injectable()

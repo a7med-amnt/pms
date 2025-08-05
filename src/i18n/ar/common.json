@@ -1,5 +1,10 @@
 {
   "database": {
     "error": "Database error. ar"
+  },
+  "server": {
+    "error": {
+      "hash_password": "hash password was failed"
+    }
   }
 }
