@@ -1,9 +1,9 @@
 import {
-  BadRequestException,
   ConflictException,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { UsersRepo } from './users.repo';
 import { IUserService } from './types/interfaces';
@@ -64,11 +64,13 @@ export class UsersService implements IUserService {
     const newDataToSave: Partial<Pick<User, 'email' | 'password' | 'name'>> =
       {};
 
+    // check if contain name
+    if (data.name) newDataToSave.name = data.name;
+
     // email if exsist in request data & database
     if (data.email) {
       try {
         await this.getByEmail(data.email);
-
         throw new ConflictException(this.i18n.t('user.email_exists'));
       } catch (error) {
         if (!(error instanceof NotFoundException)) {
@@ -96,12 +98,12 @@ export class UsersService implements IUserService {
 
     if (data.currentPassword && data.newPassword) {
       // compare currentPassword with userDataPassword
-      try {
-        await bcrypt.compare(user.password, data.currentPassword);
-      } catch (error) {
-        console.log(error);
-        throw new BadRequestException(this.i18n.t('incorrect_password'));
-      }
+      const isIncorrect = !(await bcrypt.compare(
+        user.password,
+        data.currentPassword,
+      ));
+      if (isIncorrect)
+        throw new UnauthorizedException(this.i18n.t('incorrect_password'));
 
       // hash newPassword
       try {
@@ -136,12 +138,10 @@ export class UsersService implements IUserService {
     const user = await this.getById(id);
 
     // check password by compare
-    try {
-      await bcrypt.compare(passowrd, user.password);
-    } catch (error) {
-      console.log(error);
-      throw new BadRequestException(this.i18n.t('user.incorrect_password'));
-    }
+    const isIncorrect = !(await bcrypt.compare(user.password, passowrd));
+    if (isIncorrect)
+      throw new UnauthorizedException(this.i18n.t('incorrect_password'));
+
     // call repo
     return await this.repo.deleteById(id);
   }
