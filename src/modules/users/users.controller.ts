@@ -49,6 +49,14 @@ export class UsersController implements IUserController {
     @Param('id', ParseUUIDPipe) id: User['id'],
     @Body() data: DeleteUserDto,
   ): ResponseUserDto {
-    return await this.users.deleteById(id, data.password);
+    const user = await this.users.deleteById(id, data.password);
+
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      createdAt: user.createdAt,
+      updateAt: user.updateAt,
+    };
   }
 }

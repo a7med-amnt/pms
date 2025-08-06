@@ -99,11 +99,11 @@ export class UsersService implements IUserService {
     if (data.currentPassword && data.newPassword) {
       // compare currentPassword with userDataPassword
       const isIncorrect = !(await bcrypt.compare(
-        user.password,
         data.currentPassword,
+        user.password,
       ));
       if (isIncorrect)
-        throw new UnauthorizedException(this.i18n.t('incorrect_password'));
+        throw new UnauthorizedException(this.i18n.t('user.incorrect_password'));
 
       // hash newPassword
       try {
@@ -133,14 +133,14 @@ export class UsersService implements IUserService {
     return await this.repo.getByEmail(email);
   }
 
-  async deleteById(id: User['id'], passowrd: User['password']): Promise<User> {
+  async deleteById(id: User['id'], password: User['password']): Promise<User> {
     // get user
     const user = await this.getById(id);
 
     // check password by compare
-    const isIncorrect = !(await bcrypt.compare(user.password, passowrd));
+    const isIncorrect = !(await bcrypt.compare(password, user.password));
     if (isIncorrect)
-      throw new UnauthorizedException(this.i18n.t('incorrect_password'));
+      throw new UnauthorizedException(this.i18n.t('user.incorrect_password'));
 
     // call repo
     return await this.repo.deleteById(id);

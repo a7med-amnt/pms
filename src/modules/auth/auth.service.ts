@@ -23,9 +23,9 @@ export class AuthService implements IAuthService {
     const user = await this.users.getByEmail(data.email);
 
     // compare password
-    const isIncorrect = !(await bcrypt.compare(user.password, data.password));
+    const isIncorrect = !(await bcrypt.compare(data.password, user.password));
     if (isIncorrect)
-      throw new UnauthorizedException(this.i18n.t('incorrect_password'));
+      throw new UnauthorizedException(this.i18n.t('user.incorrect_password'));
 
     return this.jwt.sign({ id: user.id });
   }
