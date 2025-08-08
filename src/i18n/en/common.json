@@ -1,6 +1,7 @@
 {
   "database": {
-    "error": "Database error"
+    "error": "Database error",
+    "unauthorized": "Unauthorized action"
   },
   "server": {
     "error": {

@@ -4,7 +4,9 @@ import { IResponse } from 'src/types/interfaces';
 import { AuthService } from './auth.service';
 import { I18nService } from 'nestjs-i18n';
 import { SigninDto, SignupDto } from './auth.dto';
+import { Public } from 'src/common';
 
+@Public()
 @Controller('auth')
 export class AuthController implements IAuthController {
   constructor(

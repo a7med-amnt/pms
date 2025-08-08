@@ -27,6 +27,6 @@ export class AuthService implements IAuthService {
     if (isIncorrect)
       throw new UnauthorizedException(this.i18n.t('user.incorrect_password'));
 
-    return this.jwt.sign({ id: user.id });
+    return this.jwt.sign({ sub: user.id });
   }
 }
