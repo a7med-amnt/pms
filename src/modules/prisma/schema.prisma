@@ -45,11 +45,11 @@ model Project {
 }
 
 model MemberRole {
-  id        String   @id @default(uuid()) @db.Uuid
-  name      String   @db.VarChar(20)
-  code      String   @unique @db.VarChar(10)
-  createdAt DateTime @default(now()) @map("created_at")
-  updateAt  DateTime @updatedAt @map("updated_at")
+  id        String            @id @default(uuid()) @db.Uuid
+  name      String            @db.VarChar(20)
+  role      MemberRolesValues @unique @default(EDITOR)
+  createdAt DateTime          @default(now()) @map("created_at")
+  updateAt  DateTime          @updatedAt @map("updated_at")
 
   members Member[]
   invites Invite[]
@@ -57,28 +57,45 @@ model MemberRole {
   @@map("member_roles")
 }
 
+enum MemberRolesValues {
+  MANAGER
+  EDITOR
+}
+
 model TaskState {
-  id        String   @id @default(uuid()) @db.Uuid
-  name      String   @db.VarChar(20)
-  code      String   @unique @db.VarChar(10)
-  createdAt DateTime @default(now()) @map("created_at")
-  updateAt  DateTime @updatedAt @map("updated_at")
+  id        String           @id @default(uuid()) @db.Uuid
+  name      String           @db.VarChar(20)
+  state     TaskStatesValues @unique @default(WAIT)
+  createdAt DateTime         @default(now()) @map("created_at")
+  updateAt  DateTime         @updatedAt @map("updated_at")
 
   tasks Task[]
 
   @@map("task_states")
 }
 
+enum TaskStatesValues {
+  WAIT
+  PROGRESS
+  DONE
+}
+
 model InviteState {
-  id        String   @id @default(uuid()) @db.Uuid
-  name      String   @db.VarChar(20)
-  code      String   @unique @db.VarChar(10)
-  createdAt DateTime @default(now()) @map("created_at")
-  updateAt  DateTime @updatedAt @map("updated_at")
+  id        String            @id @default(uuid()) @db.Uuid
+  name      String            @db.VarChar(20)
+  state     InviteStatesValue @unique @default(WAIT)
+  createdAt DateTime          @default(now()) @map("created_at")
+  updateAt  DateTime          @updatedAt @map("updated_at")
 
   invites Invite[]
 
   @@map("invite_states")
+}
+
+enum InviteStatesValue {
+  WAIT
+  REJECT
+  SUCCESS
 }
 
 model Member {
@@ -91,13 +108,13 @@ model Member {
   invitee   User       @relation(fields: [inviteeId], references: [id], onDelete: Cascade)
   inviterId String?    @map("inviter_id") @db.Uuid
   inviter   Member?    @relation(name: "invited", fields: [inviterId], references: [id], onDelete: SetNull)
-  invited   Member[]   @relation(name: "invited")
   createdAt DateTime   @default(now()) @map("created_at")
   updateAt  DateTime   @updatedAt @map("updated_at")
 
   tasks   Task[]   @relation(name: "assignee")
   tasked  Task[]   @relation(name: "creator")
   invites Invite[]
+  invited Member[] @relation(name: "invited")
 
   @@id([inviteeId, projectId])
   @@map("members")
