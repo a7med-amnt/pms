@@ -74,9 +74,7 @@ export class MemberRepo implements IMemberRepo {
         error instanceof PrismaClientKnownRequestError &&
         'P2025' == error.code
       ) {
-        throw new NotFoundException(
-          this.i18n.t('member.member_role.error.not_found'),
-        );
+        throw new NotFoundException(this.i18n.t('member.error.not_found'));
       }
       throw new InternalServerErrorException(
         this.i18n.t('common.database.error'),
@@ -111,9 +109,7 @@ export class MemberRepo implements IMemberRepo {
         error instanceof PrismaClientKnownRequestError &&
         'P2025' == error.code
       ) {
-        throw new NotFoundException(
-          this.i18n.t('member.member_role.error.not_found'),
-        );
+        throw new NotFoundException(this.i18n.t('member.error.not_found'));
       }
       throw new InternalServerErrorException(
         this.i18n.t('common.database.error'),
