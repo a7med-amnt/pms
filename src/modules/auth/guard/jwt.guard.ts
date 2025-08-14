@@ -2,7 +2,7 @@ import { ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
 import { Observable } from 'rxjs';
-import { PublicApiMetaKey } from 'src/common';
+import { PUBLIC_API_KEY } from 'src/common';
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {
@@ -14,7 +14,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     context: ExecutionContext,
   ): boolean | Promise<boolean> | Observable<boolean> {
     const isPublic =
-      this.reflector.getAllAndOverride<boolean>(PublicApiMetaKey, [
+      this.reflector.getAllAndOverride<boolean>(PUBLIC_API_KEY, [
         context.getClass(),
         context.getHandler(),
       ]) || false;

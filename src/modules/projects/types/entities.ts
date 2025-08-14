@@ -1,5 +1,5 @@
 import { Project } from '@prisma/client';
-import { IResponse } from 'src/types/interfaces';
+import { IResponse } from 'src/common';
 import { CreateProjectDto, UpdateProjectDto } from '../project.dto';
 
 export { type Project };

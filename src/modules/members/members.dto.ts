@@ -18,4 +18,7 @@ export class UpdateMemberDto {
   @IsIn([MEMBER.ROLES.MANAGER, MEMBER.ROLES.EDITOR])
   @IsOptional()
   role?: MemberRolesValues;
+
+  @IsUUID()
+  projectId: string;
 }

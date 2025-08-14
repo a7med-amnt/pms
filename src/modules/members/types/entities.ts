@@ -1,5 +1,5 @@
 import { Member as TPrismaMember } from '@prisma/client';
-import { IResponse } from 'src/types/interfaces';
+import { IResponse } from 'src/common';
 
 export type Member = TPrismaMember;
 

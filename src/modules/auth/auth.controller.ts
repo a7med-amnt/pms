@@ -1,6 +1,6 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { IAuthController } from './types/interfaces';
-import { IResponse } from 'src/types/interfaces';
+import { IResponse } from 'src/common';
 import { AuthService } from './auth.service';
 import { I18nService } from 'nestjs-i18n';
 import { SigninDto, SignupDto } from './auth.dto';

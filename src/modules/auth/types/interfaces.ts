@@ -1,5 +1,5 @@
 import { User } from 'src/modules/users/types/entities';
-import { IResponse } from 'src/types/interfaces';
+import { IResponse } from 'src/common';
 
 export interface IAuthController {
   signup(

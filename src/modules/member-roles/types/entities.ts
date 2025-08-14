@@ -1,5 +1,5 @@
 import { MemberRole, MemberRolesValues } from '@prisma/client';
-import { IResponse } from 'src/types/interfaces';
+import { IResponse } from 'src/common';
 
 export { type MemberRole, type MemberRolesValues };
 

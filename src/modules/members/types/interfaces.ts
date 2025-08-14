@@ -35,7 +35,7 @@ export interface IMemberService {
 }
 
 export interface IMemberController {
-  create(data: CreateMemberDto, uderId: string): ResponseMemberDto;
+  create(data: CreateMemberDto, userId: string): ResponseMemberDto;
   update(data: UpdateMemberDto, memberId: Member['id']): ResponseMemberDto;
   delete(memberId: Member['id']): ResponseMemberDto;
   getMember(memberId: Member['id']): ResponseMemberDto;

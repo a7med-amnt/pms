@@ -7,13 +7,15 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { IMemberController } from './types/interfaces';
 import { CreateMemberDto, UpdateMemberDto } from './members.dto';
 import { ResponseMemberDto, Member } from './types/entities';
 import { MemberService } from './members.service';
 import { I18nService } from 'nestjs-i18n';
-import { UserId } from 'src/common';
+import { GetExtraInfoAboutUser, Policies, UserId } from 'src/common';
+import { PoliciesGuard } from '../policies/policies.guard';
 
 @Controller('members')
 export class MemberController implements IMemberController {
@@ -24,7 +26,8 @@ export class MemberController implements IMemberController {
 
   @Post()
   async create(
-    @Body() data: CreateMemberDto,
+    @Body()
+    data: CreateMemberDto,
     @UserId() userId: string,
   ): ResponseMemberDto {
     const member = await this.service.create({ ...data, userId });
@@ -35,6 +38,21 @@ export class MemberController implements IMemberController {
     };
   }
 
+  @GetExtraInfoAboutUser(async (repo, { user: { id }, body }) => {
+    const eUser = await repo.user.findUniqueOrThrow({
+      where: { id },
+      include: {
+        members: {
+          where: { inviteeId: id, projectId: body.projectId },
+          include: { role: true },
+        },
+      },
+    });
+    // console.log(eUser);
+    return eUser;
+  })
+  @Policies((ab) => ab.can('update', 'Member'))
+  @UseGuards(PoliciesGuard)
   @Patch(':memberId')
   async update(
     @Body() data: UpdateMemberDto,
