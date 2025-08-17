@@ -43,9 +43,12 @@ export class UsersRepo implements IUserRepo {
     }
   }
 
-  async getById(id: User['id']): Promise<User> {
+  async getById(id: User['id']): Promise<User<true>> {
     try {
-      return await this.prisma.user.findUniqueOrThrow({ where: { id } });
+      return await this.prisma.user.findUniqueOrThrow({
+        where: { id },
+        include: { role: true },
+      });
     } catch (error) {
       console.log(error);
       if (
@@ -60,9 +63,12 @@ export class UsersRepo implements IUserRepo {
     }
   }
 
-  async getByEmail(email: User['email']): Promise<User> {
+  async getByEmail(email: User['email']): Promise<User<true>> {
     try {
-      return await this.prisma.user.findUniqueOrThrow({ where: { email } });
+      return await this.prisma.user.findUniqueOrThrow({
+        where: { email },
+        include: { role: true },
+      });
     } catch (error) {
       console.log(error);
       if (

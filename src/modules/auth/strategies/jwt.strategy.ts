@@ -13,7 +13,16 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       ignoreExpiration: false,
     });
   }
-  validate(payload: { sub: string }): Pick<User, 'id'> {
-    return { id: payload.sub };
+  validate(payload: {
+    sub: string;
+    role: { value: User<true>['role']['value'] };
+  }): {
+    id: User['id'];
+    role: { value: User<true>['role']['value'] };
+  } {
+    return {
+      id: payload.sub,
+      role: { value: payload.role.value },
+    };
   }
 }

@@ -128,12 +128,12 @@ export class UsersService implements IUserService {
     return this.repo.update(id, newDataToSave);
   }
 
-  async getById(id: User['id']): Promise<User> {
+  async getById(id: User['id']): Promise<User<true>> {
     // call repo
     return await this.repo.getById(id);
   }
 
-  async getByEmail(email: User['email']): Promise<User> {
+  async getByEmail(email: User['email']): Promise<User<true>> {
     // call repo
     return await this.repo.getByEmail(email);
   }

@@ -11,8 +11,8 @@ export interface IUserRepo {
     id: User['id'],
     data: Partial<Pick<User, 'email' | 'name' | 'password'>>,
   ): Promise<User>;
-  getById(id: User['id']): Promise<User>;
-  getByEmail(email: User['email']): Promise<User>;
+  getById(id: User['id']): Promise<User<true>>;
+  getByEmail(email: User['email']): Promise<User<true>>;
   deleteById(id: User['id']): Promise<User>;
 }
 
@@ -28,8 +28,8 @@ export interface IUserService {
       }
     >,
   ): Promise<User>;
-  getById(id: User['id']): Promise<User>;
-  getByEmail(email: User['email']): Promise<User>;
+  getById(id: User['id']): Promise<User<true>>;
+  getByEmail(email: User['email']): Promise<User<true>>;
   deleteById(id: User['id'], passowrd: User['password']): Promise<User>;
 }
 

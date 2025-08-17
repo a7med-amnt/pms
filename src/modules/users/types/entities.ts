@@ -1,12 +1,15 @@
-import { type User as PrismaUserType } from '@prisma/client';
+import { UserRole, type User as PrismaUserType } from '@prisma/client';
 
 // user
-export type User = PrismaUserType;
-
+export type User<IncludeRole extends boolean = false> = IncludeRole extends true
+  ? PrismaUserType & {
+      role: UserRole;
+    }
+  : PrismaUserType;
 // dtos
 
 export type ResponseUserDto = Promise<Pick<
-  User,
+  User<true>,
   'email' | 'createdAt' | 'id' | 'name' | 'updateAt'
 > | null>;
 
