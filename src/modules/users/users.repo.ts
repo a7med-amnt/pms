@@ -16,7 +16,9 @@ export class UsersRepo implements IUserRepo {
     private readonly i18n: I18nService,
   ) {}
 
-  async create(data: Pick<User, 'email' | 'name' | 'password'>): Promise<User> {
+  async create(
+    data: Pick<User, 'email' | 'name' | 'password' | 'roleId'>,
+  ): Promise<User> {
     try {
       return await this.prisma.user.create({ data });
     } catch (error) {

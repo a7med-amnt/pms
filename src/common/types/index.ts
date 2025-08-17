@@ -1,3 +1,4 @@
+import { ExtractSubjectType } from '@casl/ability';
 import { ModuleRef } from '@nestjs/core';
 import { User } from '@prisma/client';
 import { AppAbility, TActions, TAppSubjects } from 'src/modules/policies/types';
@@ -26,8 +27,13 @@ export type TPoliciesHook<R = unknown> = (
   metadata: TMetadata,
 ) => R;
 
-export type TPoliciesMetadata = [
-  { action: TActions; subject: TAppSubjects },
-  TPoliciesHook,
-  TPoliciesHook,
-];
+export type TPoliciesMetadata<Target = unknown, User = unknown> = {
+  info: {
+    action: TActions;
+    subject: ExtractSubjectType<TAppSubjects>;
+  };
+  hooks: {
+    user: TPoliciesHook<User> | undefined;
+    target: TPoliciesHook<Target> | undefined;
+  };
+};

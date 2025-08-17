@@ -1,17 +1,43 @@
-import { Member, MemberRole } from '@prisma/client';
+import {
+  Invite,
+  InviteState,
+  Member,
+  MemberRole,
+  Prisma,
+  Project,
+  Task,
+  TaskState,
+  User,
+} from '@prisma/client';
 import { PureAbility } from '@casl/ability';
 import { PrismaQuery, Subjects } from '@casl/prisma';
 
-export type MembersAndRole = Member & { role?: MemberRole };
-export type AuthzUser = {
+export type TMembersAndRole = Member & { role?: MemberRole };
+export type TAuthzUser = {
   id: string;
-  currentMembership: { role: 'MANAGER' | 'EDITOR' };
+  role: string;
+  currentMembership?: {
+    id: string;
+    role: 'MANAGER' | 'EDITOR';
+    projectId: string;
+  };
 };
-export type TActions = 'read' | 'update' | 'create' | 'delete';
-export type TAppSubjects = Subjects<{ Member: Member }>;
+export type TActions = 'read' | 'update' | 'create' | 'delete' | 'manage';
+export type TModelsNames = Prisma.ModelName;
+export type TModels = {
+  User: User;
+  Projcet: Project;
+  Member: Member;
+  Task: Task;
+  Invite: Invite;
+  MemberRole: MemberRole;
+  TaskState: TaskState;
+  InviteState: InviteState;
+};
+export type TAppSubjects = Subjects<TModels> | 'all';
 
 export type AppAbility = PureAbility<[TActions, TAppSubjects], PrismaQuery>;
 
 export interface IPoliciesService {
-  createRuleFor(user: AuthzUser): AppAbility;
+  defineAbilityFor(user: TAuthzUser): AppAbility;
 }

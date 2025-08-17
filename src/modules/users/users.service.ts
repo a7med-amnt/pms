@@ -47,7 +47,7 @@ export class UsersService implements IUserService {
     }
 
     // call repo
-    return await this.repo.create(data);
+    return await this.repo.create({ ...data });
   }
 
   async update(

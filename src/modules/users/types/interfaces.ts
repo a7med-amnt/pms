@@ -4,7 +4,9 @@ import { ResponseUserDto, User } from './entities';
 
 // user repo
 export interface IUserRepo {
-  create(data: Pick<User, 'email' | 'name' | 'password'>): Promise<User>;
+  create(
+    data: Pick<User, 'email' | 'name' | 'password' | 'roleId'>,
+  ): Promise<User>;
   update(
     id: User['id'],
     data: Partial<Pick<User, 'email' | 'name' | 'password'>>,

@@ -18,6 +18,8 @@ model User {
   name      String   @db.VarChar(20)
   email     String   @unique
   password  String
+  roleId    String   @map("role_id") @db.Uuid
+  role      UserRole @relation(name: "role", fields: [roleId], references: [id])
   createdAt DateTime @default(now()) @map("created_at")
   updateAt  DateTime @updatedAt @map("updated_at")
 
@@ -26,6 +28,22 @@ model User {
   invites  Invite[]
 
   @@map("users")
+}
+
+model UserRole {
+  id    String        @id @default(uuid()) @db.Uuid
+  name  String        @db.VarChar(20)
+  value UserRoleValue @unique @default(USER)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updateAt  DateTime @updatedAt @map("updated_at")
+
+  users User[] @relation(name: "role")
+}
+
+enum UserRoleValue {
+  USER
+  ROOT
 }
 
 model Project {
@@ -47,7 +65,7 @@ model Project {
 model MemberRole {
   id        String            @id @default(uuid()) @db.Uuid
   name      String            @db.VarChar(20)
-  role      MemberRolesValues @unique @default(EDITOR)
+  value     MemberRolesValues @unique @default(EDITOR)
   createdAt DateTime          @default(now()) @map("created_at")
   updateAt  DateTime          @updatedAt @map("updated_at")
 
@@ -65,7 +83,7 @@ enum MemberRolesValues {
 model TaskState {
   id        String           @id @default(uuid()) @db.Uuid
   name      String           @db.VarChar(20)
-  state     TaskStatesValues @unique @default(WAIT)
+  value     TaskStatesValues @unique @default(WAIT)
   createdAt DateTime         @default(now()) @map("created_at")
   updateAt  DateTime         @updatedAt @map("updated_at")
 
@@ -83,7 +101,7 @@ enum TaskStatesValues {
 model InviteState {
   id        String            @id @default(uuid()) @db.Uuid
   name      String            @db.VarChar(20)
-  state     InviteStatesValue @unique @default(WAIT)
+  value     InviteStatesValue @unique @default(WAIT)
   createdAt DateTime          @default(now()) @map("created_at")
   updateAt  DateTime          @updatedAt @map("updated_at")
 

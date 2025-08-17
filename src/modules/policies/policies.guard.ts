@@ -1,14 +1,13 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
-import { Reflector } from '@nestjs/core';
-import {
-  EXTRA_INFO_ABOUT_USER_KEY,
-  POLICIES_METADATA_KEY,
-  TPoliciesMetadata,
-} from 'src/common';
-import { TExtraInfoAboutUser, TMetadata } from 'src/common';
+import { ModuleRef  BadRequestException,
+  , Reflector } from '@nestjs/core';
+import { POLICIES_METADATA_KEY, TPoliciesMetadata } from 'src/common';
+import { TMetadata } from 'src/common';
 import { Request } from 'express';
 import { PrismaService } from '../prisma/prisma.service';
 import { PoliciesService } from './policies.service';
+import { TAuthzUser, TModels } from './types';
+import { subject as caslSubject } from '@casl/ability';
 
 @Injectable()
 export class PoliciesGuard implements CanActivate {
@@ -16,6 +15,7 @@ export class PoliciesGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly prisma: PrismaService,
     private readonly policies: PoliciesService,
+    private readonly moduleRef: ModuleRef,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -29,10 +29,7 @@ export class PoliciesGuard implements CanActivate {
         >
       >();
 
-    // check user data that decoded from request
-    const user = req.user as { id: string };
-
-    if (!user || typeof user !== 'object' || !('id' in user)) return false;
+    const user = req.user as { id: string, role: string };
 
     const metadata: TMetadata = {
       user: user,
@@ -40,27 +37,64 @@ export class PoliciesGuard implements CanActivate {
       param: req.params,
     };
 
-    const policiesMetadata =
-      this.reflector.getAllAndOverride<TPoliciesMetadata>(
-        POLICIES_METADATA_KEY,
-        [context.getHandler(), context.getClass()],
-      );
+    const policiesMetadata: TPoliciesMetadata<
+      Promise<TModels[keyof TModels]>,
+      Promise<TAuthzUser>
+    > = this.reflector.getAllAndOverride(POLICIES_METADATA_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
 
-    // check if contains policies handlers
-    if (!policiesMetadata && policiesMetadata) return true;
+    // check if contains metadata
+    if (!policiesMetadata) return true;
+    const action = policiesMetadata.info.action;
+    const subject = policiesMetadata.info.subject;
+    const userHook = policiesMetadata.hooks.user;
+    const targetHook = policiesMetadata.hooks.target;
 
-    // check if controller class or its handler contains handler to get more info about user
-    const extraInfoHandler =
-      this.reflector.getAllAndOverride<TExtraInfoAboutUser>(
-        EXTRA_INFO_ABOUT_USER_KEY,
-        [context.getHandler(), context.getClass()],
-      );
+    // check if contains userInfo CB
+    if (userHook) {
+      const userInfo = await userHook(this.moduleRef, metadata);
+      const ability = this.policies.defineAbilityFor(userInfo);
 
-    // check if they have handlers
-    if (extraInfoHandler) {
-      const userWithExtraInfo = await extraInfoHandler(this.prisma, metadata);
-      return policiesHandler(this.policies.createRuleFor(userWithExtraInfo));
+      // check if need subject/target
+      const rules = ability.rulesFor(action, subject);
+      if (rules.some((rule) => !!rule.conditions)) {
+        // check if contains target hook
+        if (targetHook) {
+          const target = await targetHook(this.moduleRef, metadata);
+          return ability.can(
+            action,
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+            caslSubject(subject as any, target as any),
+          );
+        } else {
+          console.log('need target');
+          return false;
+        }
+      }else {
+        return ability.can(action,subject)
+      }
     }
-    return policiesHandler(this.policies.createRuleFor(metadata.user));
+
+      const ability = this.policies.defineAbilityFor(user);
+
+      // check if need subject/target
+      const rules = ability.rulesFor(action, subject);
+      if (rules.some((rule) => !!rule.conditions)) {
+        // check if contains target hook
+        if (targetHook) {
+          const target = await targetHook(this.moduleRef, metadata);
+          return ability.can(
+            action,
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+            caslSubject(subject as any, target as any),
+          );
+        } else {
+          console.log('need target');
+          return false;
+        }
+      }
+    
   }
 }
