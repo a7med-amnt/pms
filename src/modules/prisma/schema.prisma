@@ -19,7 +19,7 @@ model User {
   email     String   @unique
   password  String
   roleId    String   @map("role_id") @db.Uuid
-  role      UserRole @relation(name: "role", fields: [roleId], references: [id])
+  role      UserRole @relation(name: "role", fields: [roleId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   createdAt DateTime @default(now()) @map("created_at")
   updateAt  DateTime @updatedAt @map("updated_at")
 
@@ -39,6 +39,8 @@ model UserRole {
   updateAt  DateTime @updatedAt @map("updated_at")
 
   users User[] @relation(name: "role")
+
+  @@map("user_roles")
 }
 
 enum UserRoleValue {

@@ -57,7 +57,7 @@ export class MemberRolesRepo implements IMemberRolesRepo {
   async getByRole(role: MemberRolesValues): ModelMemberRole {
     try {
       return await this.prisma.memberRole.findUniqueOrThrow({
-        where: { role },
+        where: { value: role },
       });
     } catch (error) {
       console.log(error);

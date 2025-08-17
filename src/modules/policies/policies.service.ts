@@ -11,7 +11,7 @@ export class PoliciesService implements IPoliciesService {
     const { can, build } = new AbilityBuilder<AppAbility>(createPrismaAbility);
 
     // superuser
-    if (user.role == USER.ROLE.VALUES.SUPERUSER) {
+    if (user.role == USER.ROLE.VALUES.ROOT) {
       can('manage', 'all');
     }
 

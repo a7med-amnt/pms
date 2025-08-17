@@ -12,6 +12,7 @@ import { MemberModule } from '../members/members.module';
 import { MemberRolesModule } from '../member-roles/member-roles.module';
 import { ProjectsModule } from '../projects/projects.module';
 import { PoliciesModule } from '../policies/policies.module';
+import { UserRolesModule } from '../user-roles/user-roles.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { PoliciesModule } from '../policies/policies.module';
     MemberRolesModule,
     ProjectsModule,
     PoliciesModule,
+    UserRolesModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_PIPE, useClass: ValidationPipe }],

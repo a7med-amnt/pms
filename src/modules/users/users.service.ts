@@ -11,6 +11,8 @@ import { User } from './types/entities';
 import { I18nService } from 'nestjs-i18n';
 import * as bcrypt from 'bcryptjs';
 import { ConfigService } from '@nestjs/config';
+import { UserRolesService } from '../user-roles/user-roles.service';
+import { USER } from './constants';
 
 @Injectable()
 export class UsersService implements IUserService {
@@ -18,6 +20,7 @@ export class UsersService implements IUserService {
     private readonly repo: UsersRepo,
     private readonly i18n: I18nService,
     private readonly config: ConfigService,
+    private readonly userRolesService: UserRolesService,
   ) {}
 
   async create(data: Pick<User, 'email' | 'name' | 'password'>): Promise<User> {
@@ -46,8 +49,10 @@ export class UsersService implements IUserService {
       );
     }
 
+    const role = await this.userRolesService.getByRole(USER.ROLE.VALUES.USER);
+
     // call repo
-    return await this.repo.create({ ...data });
+    return await this.repo.create({ ...data, roleId: role.id });
   }
 
   async update(
