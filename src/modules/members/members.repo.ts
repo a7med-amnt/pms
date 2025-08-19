@@ -111,7 +111,7 @@ export class MemberRepo implements IMemberRepo {
     }
   }
 
-  async getMemberUserIdAndProjectIdWithRole(
+  async getMemberByUserIdAndProjectIdWithRole(
     inviteeId: Member['inviteeId'],
     projectId: Member['projectId'],
   ): TModelMemberWithRoleOut {

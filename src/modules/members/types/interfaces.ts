@@ -24,7 +24,7 @@ export interface IMemberRepo {
     projectId: Member['projectId'],
   ): ModelMemberOut;
   getMembersForProject(projectId: Member['projectId']): ModelMembersOut;
-  getMemberUserIdAndProjectIdWithRole(
+  getMemberByUserIdAndProjectIdWithRole(
     inviteeId: Member['inviteeId'],
     projectId: Member['projectId'],
   ): TModelMemberWithRoleOut;
@@ -46,7 +46,7 @@ export interface IMemberService {
     projectId: Member['projectId'],
   ): ModelMemberOut;
   getMembersForProject(projectId: Member['projectId']): ModelMembersOut;
-  getMemberUserIdAndProjectIdWithRole(
+  getMemberByUserIdAndProjectIdWithRole(
     inviteeId: Member['inviteeId'],
     projectId: Member['projectId'],
   ): TModelMemberWithRoleOut;

@@ -60,11 +60,11 @@ export class MemberService implements IMemberService {
     );
   }
 
-  async getMemberUserIdAndProjectIdWithRole(
+  async getMemberByUserIdAndProjectIdWithRole(
     inviteeId: Member['inviteeId'],
     projectId: Member['projectId'],
   ): TModelMemberWithRoleOut {
-    return await this.repo.getMemberUserIdAndProjectIdWithRole(
+    return await this.repo.getMemberByUserIdAndProjectIdWithRole(
       inviteeId,
       projectId,
     );

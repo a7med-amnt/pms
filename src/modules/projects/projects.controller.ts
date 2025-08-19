@@ -46,7 +46,7 @@ export class ProjectsController implements IProjectsController {
       const serv = moduleRef.get<MemberService>(MemberService, {
         strict: false,
       });
-      const member = await serv.getMemberByInviteeIdAndProjectId<true>(
+      const member = await serv.getMemberByInviteeIdAndProjectId(
         meta.user.id,
         meta.param.id,
       );
