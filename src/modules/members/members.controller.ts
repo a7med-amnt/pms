@@ -6,14 +6,12 @@ import {
   Param,
   ParseUUIDPipe,
   Patch,
-  Post,
 } from '@nestjs/common';
 import { IMemberController } from './types/interfaces';
-import { CreateMemberDto, UpdateMemberDto } from './members.dto';
+import { UpdateMemberDto } from './members.dto';
 import { ResponseMemberDto, Member } from './types/entities';
 import { MemberService } from './members.service';
 import { I18nService } from 'nestjs-i18n';
-import { UserId } from 'src/common';
 
 @Controller('members')
 export class MemberController implements IMemberController {
@@ -22,26 +20,13 @@ export class MemberController implements IMemberController {
     private readonly i18n: I18nService,
   ) {}
 
-  @Post()
-  async create(
-    @Body()
-    data: CreateMemberDto,
-    @UserId() userId: string,
-  ): ResponseMemberDto {
-    const member = await this.service.create({ ...data, userId });
-
-    return {
-      messsage: this.i18n.t('member.success.create'),
-      data: member,
-    };
-  }
-
-  @Patch(':memberId')
+  @Patch('/project/:projectId/:memberId')
   async update(
     @Body() data: UpdateMemberDto,
     @Param('memberId', ParseUUIDPipe) memberId: Member['id'],
+    @Param('projectId', ParseUUIDPipe) projectId: Member['id'],
   ): ResponseMemberDto {
-    const member = await this.service.update(data, memberId);
+    const member = await this.service.update(data, memberId, projectId);
     return {
       messsage: this.i18n.t('member.success.update'),
       data: member,
@@ -51,8 +36,9 @@ export class MemberController implements IMemberController {
   @Delete(':memberId')
   async delete(
     @Param('memberId', ParseUUIDPipe) memberId: Member['id'],
+    @Param('projectId', ParseUUIDPipe) projectId: Member['id'],
   ): ResponseMemberDto {
-    const member = await this.service.delete(memberId);
+    const member = await this.service.delete(memberId, projectId);
     return { messsage: this.i18n.t('member.success.delete'), data: member };
   }
 
