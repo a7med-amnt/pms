@@ -8,17 +8,17 @@ import {
   Task,
   TaskState,
   User,
+  UserRole,
 } from '@prisma/client';
 import { PureAbility } from '@casl/ability';
 import { PrismaQuery, Subjects } from '@casl/prisma';
 
-export type TMembersAndRole = Member & { role?: MemberRole };
 export type TAuthzUser = {
   id: string;
-  role: string;
+  role: UserRole['value'];
   currentMembership?: {
     id: string;
-    role: 'MANAGER' | 'EDITOR';
+    role: MemberRole['value'];
     projectId: string;
   };
 };

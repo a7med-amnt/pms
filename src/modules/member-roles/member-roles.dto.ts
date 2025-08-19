@@ -11,7 +11,7 @@ export class CreateMemberRoleDto {
   @IsString()
   @MinLength(MEMBER_ROLE.ROLE.MIN_LENGTH)
   @MaxLength(MEMBER_ROLE.ROLE.MAX_lENGTH)
-  role?: MemberRolesValues;
+  value?: MemberRolesValues;
 }
 
 export class UpdateMemberRoleDto {
@@ -25,5 +25,5 @@ export class UpdateMemberRoleDto {
   @IsOptional()
   @MinLength(MEMBER_ROLE.ROLE.MIN_LENGTH)
   @MaxLength(MEMBER_ROLE.ROLE.MAX_lENGTH)
-  role?: MemberRolesValues;
+  value?: MemberRolesValues;
 }

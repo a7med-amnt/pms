@@ -12,9 +12,10 @@ import { IProjectsController } from './types/interfaces';
 import { Project } from '@prisma/client';
 import { ResponseProjectDto } from './types/entities';
 import { CreateProjectDto, UpdateProjectDto } from './project.dto';
-import { UserId } from 'src/common';
+import { NoPolicies, Policies, UserId } from 'src/common';
 import { ProjectsService } from './projects.service';
 import { I18nService } from 'nestjs-i18n';
+import { MemberService } from '../members/members.service';
 
 @Controller('projects')
 export class ProjectsController implements IProjectsController {
@@ -24,6 +25,7 @@ export class ProjectsController implements IProjectsController {
   ) {}
 
   @Post()
+  @Policies('create', 'Projcet')
   async create(
     @Body()
     data: CreateProjectDto,
@@ -37,6 +39,35 @@ export class ProjectsController implements IProjectsController {
   }
 
   @Patch(':id')
+  @Policies(
+    'update',
+    'Projcet',
+    async (moduleRef, meta) => {
+      const serv = moduleRef.get<MemberService>(MemberService, {
+        strict: false,
+      });
+      const member = await serv.getMemberByInviteeIdAndProjectId<true>(
+        meta.user.id,
+        meta.param.id,
+      );
+
+      return {
+        ...meta.user,
+        currentMembership: {
+          id: member.id,
+          role: member.role.value,
+          projectId: member.projectId,
+        },
+      };
+    },
+    async (modref, meta) => {
+      const serv = modref.get<ProjectsService>(ProjectsService, {
+        strict: false,
+      });
+      const target = await serv.getById(meta.param.id);
+      return target;
+    },
+  )
   async update(
     @Body() data: UpdateProjectDto,
     @Param('id', ParseUUIDPipe) id: Project['id'],
@@ -60,7 +91,9 @@ export class ProjectsController implements IProjectsController {
     const project = await this.service.getById(id);
     return { messsage: this.i18n.t('project.success.find'), data: project };
   }
+
   @Get()
+  @NoPolicies()
   async getAllForUser(@UserId() userId: string): ResponseProjectDto {
     const project = await this.service.getAllForUser(userId);
     return { messsage: this.i18n.t('project.success.find'), data: project };

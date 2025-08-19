@@ -1,21 +1,12 @@
 import { ExtractSubjectType } from '@casl/ability';
 import { ModuleRef } from '@nestjs/core';
-import { User } from '@prisma/client';
-import { AppAbility, TActions, TAppSubjects } from 'src/modules/policies/types';
-import { PrismaService } from 'src/modules/prisma/prisma.service';
+import { TActions, TAppSubjects, TAuthzUser } from 'src/modules/policies/types';
 
 export type TMetadata = {
   param: Record<string, string>;
   body: Record<string, string>;
-  user: { id: string };
+  user: TAuthzUser;
 };
-
-export type TExtraInfoAboutUser = (
-  repo: PrismaService,
-  metadata: TMetadata,
-) => Promise<User>;
-
-export type TPoliciesHandler = (ability: AppAbility) => boolean;
 
 export interface IResponse<T> {
   messsage: string;
@@ -27,13 +18,13 @@ export type TPoliciesHook<R = unknown> = (
   metadata: TMetadata,
 ) => R;
 
-export type TPoliciesMetadata<Target = unknown, User = unknown> = {
+export type TPoliciesMetadata<Target = unknown, User = Promise<TAuthzUser>> = {
   info: {
     action: TActions;
     subject: ExtractSubjectType<TAppSubjects>;
   };
   hooks: {
-    user: TPoliciesHook<User> | undefined;
-    target: TPoliciesHook<Target> | undefined;
+    user?: TPoliciesHook<User>;
+    target?: TPoliciesHook<Target>;
   };
 };

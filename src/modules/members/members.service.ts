@@ -53,10 +53,10 @@ export class MemberService implements IMemberService {
     return await this.repo.getMembersForProject(projectId);
   }
 
-  async getMemberByInviteeIdAndProjectId(
+  async getMemberByInviteeIdAndProjectId<Role extends boolean = false>(
     inviteeId: Member['inviteeId'],
     projectId: Member['projectId'],
-  ): ModelMemberOut {
+  ): ModelMemberOut<Role> {
     return await this.repo.getMemberByInviteeIdAndProjectId(
       inviteeId,
       projectId,

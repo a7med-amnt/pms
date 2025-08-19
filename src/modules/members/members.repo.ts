@@ -95,13 +95,14 @@ export class MemberRepo implements IMemberRepo {
     }
   }
 
-  async getMemberByInviteeIdAndProjectId(
+  async getMemberByInviteeIdAndProjectId<Role extends boolean = false>(
     inviteeId: Member['inviteeId'],
     projectId: Member['projectId'],
-  ): ModelMemberOut {
+  ): ModelMemberOut<Role> {
     try {
       return await this.prisma.member.findUniqueOrThrow({
         where: { inviteeId_projectId: { inviteeId, projectId } },
+        include: { role: true },
       });
     } catch (error) {
       console.log(error);

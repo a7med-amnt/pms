@@ -1,9 +1,13 @@
 import { SetMetadata } from '@nestjs/common';
-import { PUBLIC_API_KEY, TExtraInfoAboutUser, TPoliciesMetadata } from '../';
-import { POLICIES_METADATA_KEY, EXTRA_INFO_ABOUT_USER_KEY } from 'src/common';
+import { NO_POLICIES_KEY, PUBLIC_API_KEY, TPoliciesMetadata } from '../';
+import { POLICIES_METADATA_KEY } from 'src/common';
 
 export function Public() {
   return SetMetadata(PUBLIC_API_KEY, true);
+}
+
+export function NoPolicies() {
+  return SetMetadata(NO_POLICIES_KEY, true);
 }
 
 export function Policies(
@@ -17,6 +21,3 @@ export function Policies(
     hooks: { user: userHook, target: targetHook },
   });
 }
-
-export const GetExtraInfoAboutUser = (handler: TExtraInfoAboutUser) =>
-  SetMetadata(EXTRA_INFO_ABOUT_USER_KEY, handler);
