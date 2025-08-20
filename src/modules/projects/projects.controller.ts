@@ -46,7 +46,7 @@ export class ProjectsController implements IProjectsController {
       const serv = moduleRef.get<MemberService>(MemberService, {
         strict: false,
       });
-      const member = await serv.getMemberByInviteeIdAndProjectId(
+      const member = await serv.getMemberByUserIdAndProjectIdWithRole(
         meta.user.id,
         meta.param.id,
       );
@@ -92,9 +92,11 @@ export class ProjectsController implements IProjectsController {
     return { messsage: this.i18n.t('project.success.find'), data: project };
   }
 
-  @Get()
+  @Get('user/:userId')
   @NoPolicies()
-  async getAllForUser(@UserId() userId: string): ResponseProjectDto {
+  async getAllForUser(
+    @Param('userId', ParseUUIDPipe) userId: string,
+  ): ResponseProjectDto {
     const project = await this.service.getAllForUser(userId);
     return { messsage: this.i18n.t('project.success.find'), data: project };
   }
