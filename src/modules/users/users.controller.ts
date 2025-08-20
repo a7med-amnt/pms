@@ -6,19 +6,16 @@ import {
   Param,
   ParseUUIDPipe,
   Patch,
-  UseGuards,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { IUserController } from './types/interfaces';
 import { User, ResponseUserDto } from './types/entities';
 import { DeleteUserDto, UpdateUserDto } from './users.dto';
-import { JwtAuthGuard } from '../auth/guard/jwt.guard';
 
 @Controller('users')
 export class UsersController implements IUserController {
   constructor(private readonly users: UsersService) {}
 
-  @UseGuards(JwtAuthGuard)
   @Patch(':id')
   async update(
     @Param('id', ParseUUIDPipe) id: User['id'],
@@ -61,5 +58,10 @@ export class UsersController implements IUserController {
       createdAt: user.createdAt,
       updateAt: user.updateAt,
     };
+  }
+
+  @Get()
+  async getMany(): Promise<Omit<User, 'password'>[]> {
+    return this.users.getMany();
   }
 }

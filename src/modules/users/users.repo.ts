@@ -93,4 +93,18 @@ export class UsersRepo implements IUserRepo {
       );
     }
   }
+
+  async getMany(): Promise<Omit<User, 'password'>[]> {
+    try {
+      const users = await this.prisma.user.findMany({
+        omit: { password: true },
+      });
+      return users;
+    } catch (error) {
+      console.log(error);
+      throw new InternalServerErrorException(
+        this.i18n.t('common.database.error'),
+      );
+    }
+  }
 }

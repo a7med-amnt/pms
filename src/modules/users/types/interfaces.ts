@@ -14,6 +14,7 @@ export interface IUserRepo {
   getById(id: User['id']): Promise<User<true>>;
   getByEmail(email: User['email']): Promise<User<true>>;
   deleteById(id: User['id']): Promise<User>;
+  getMany(): Promise<Omit<User, 'password'>[]>;
 }
 
 // user service
@@ -31,6 +32,7 @@ export interface IUserService {
   getById(id: User['id']): Promise<User<true>>;
   getByEmail(email: User['email']): Promise<User<true>>;
   deleteById(id: User['id'], passowrd: User['password']): Promise<User>;
+  getMany(): Promise<Omit<User, 'password'>[]>;
 }
 
 // user controller
@@ -46,4 +48,5 @@ export interface IUserController {
   ): ResponseUserDto;
   getById(id: User['id']): ResponseUserDto;
   deleteById(id: User['id'], passowrd: Pick<User, 'password'>): ResponseUserDto;
+  getMany(): Promise<Omit<User, 'password'>[]>;
 }

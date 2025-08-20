@@ -150,4 +150,8 @@ export class UsersService implements IUserService {
     // call repo
     return await this.repo.deleteById(id);
   }
+
+  async getMany(): Promise<Omit<User, 'password'>[]> {
+    return await this.repo.getMany();
+  }
 }
