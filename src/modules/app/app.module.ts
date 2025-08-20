@@ -13,6 +13,8 @@ import { MemberRolesModule } from '../member-roles/member-roles.module';
 import { ProjectsModule } from '../projects/projects.module';
 import { PoliciesModule } from '../policies/policies.module';
 import { UserRolesModule } from '../user-roles/user-roles.module';
+import { InviteStatesModule } from '../invite-states/invite-states.module';
+import { TaskStatesModule } from '../task-states/task-states.module';
 
 @Module({
   imports: [
@@ -33,6 +35,8 @@ import { UserRolesModule } from '../user-roles/user-roles.module';
     ProjectsModule,
     PoliciesModule,
     UserRolesModule,
+    InviteStatesModule,
+    TaskStatesModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_PIPE, useClass: ValidationPipe }],
