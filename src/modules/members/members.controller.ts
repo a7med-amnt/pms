@@ -33,7 +33,7 @@ export class MemberController implements IMemberController {
     };
   }
 
-  @Delete(':memberId')
+  @Delete('project/:projectId/:memberId')
   async delete(
     @Param('memberId', ParseUUIDPipe) memberId: Member['id'],
     @Param('projectId', ParseUUIDPipe) projectId: Member['id'],
@@ -42,7 +42,7 @@ export class MemberController implements IMemberController {
     return { messsage: this.i18n.t('member.success.delete'), data: member };
   }
 
-  @Get(':memberId')
+  @Get('project/:projectId/:memberId')
   async getMember(memberId: Member['inviteeId']): ResponseMemberDto {
     const member = await this.service.getMember(memberId);
     return { messsage: this.i18n.t('member.success.find'), data: member };
