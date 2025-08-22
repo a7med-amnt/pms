@@ -29,7 +29,31 @@ export class InviteStateRepo implements IInviteStateService {
         error instanceof PrismaClientKnownRequestError &&
         'P2025' === error.code
       ) {
-        throw new NotFoundException(this.i18n.t('project.error.not_found'));
+        throw new NotFoundException(
+          this.i18n.t('invite_state.error.not_found'),
+        );
+      }
+
+      console.log(error);
+      throw new InternalServerErrorException(
+        this.i18n.t('common.database.error'),
+      );
+    }
+  }
+
+  async getById(id: TInviteState['id']): TModelInviteStateOut {
+    try {
+      return await this.prisma.inviteState.findUniqueOrThrow({
+        where: { id },
+      });
+    } catch (error) {
+      if (
+        error instanceof PrismaClientKnownRequestError &&
+        'P2025' === error.code
+      ) {
+        throw new NotFoundException(
+          this.i18n.t('invite_state.error.not_found'),
+        );
       }
 
       console.log(error);

@@ -115,7 +115,7 @@ model InviteState {
 enum InviteStatesValue {
   WAIT
   REJECT
-  SUCCESS
+  ACCEPT
 }
 
 model Member {

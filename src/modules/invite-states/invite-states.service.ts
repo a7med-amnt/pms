@@ -13,4 +13,7 @@ export class InviteStatesService implements IInviteStateService {
   async getByValue(value: TInviteState['value']): TModelInviteStateOut {
     return await this.repo.getByValue(value);
   }
+  async getById(id: TInviteState['id']): TModelInviteStateOut {
+    return await this.repo.getById(id);
+  }
 }
