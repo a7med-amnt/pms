@@ -1,6 +1,9 @@
 import { ExtractSubjectType } from '@casl/ability';
-import { ModuleRef } from '@nestjs/core';
-import { TActions, TAppSubjects, TAuthzUser } from 'src/modules/policies/types';
+import { ExecutionContext } from '@nestjs/common';
+import { MemberRole, UserRole } from '@prisma/client';
+import { TActions, TAppSubjects } from 'src/common/types/auth';
+
+export * from './auth';
 
 export type TMetadata = {
   param: Record<string, string>;
@@ -13,18 +16,31 @@ export interface IResponse<T> {
   data: T;
 }
 
-export type TPoliciesHook<R = unknown> = (
-  moduleRef: ModuleRef,
-  metadata: TMetadata,
-) => R;
-
-export type TPoliciesMetadata<Target = unknown, User = Promise<TAuthzUser>> = {
+export type TPoliciesMetadata = {
   info: {
     action: TActions;
     subject: ExtractSubjectType<TAppSubjects>;
+    field?: string;
   };
-  hooks: {
-    user?: TPoliciesHook<User>;
-    target?: TPoliciesHook<Target>;
+  options: {
+    skepTarget?: boolean;
+    accBy?: boolean;
+  };
+};
+
+export interface IPolicyService {
+  can(ctx: ExecutionContext): Promise<boolean>;
+}
+
+export type TAuthzUser = {
+  id: string;
+  role: UserRole['value'];
+};
+
+export type TAuthzUserWithMembership = TAuthzUser & {
+  member: {
+    id: string;
+    role: MemberRole['value'];
+    projectId: string;
   };
 };

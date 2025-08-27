@@ -1,8 +1,8 @@
 export const USER_ROLE = {
   ROLE: {
     VALUES: {
-      USER: 'USER',
-      ROOT: 'ROOT',
+      R0: 'ROOT',
+      R1: 'USER',
     },
     MIN_LENGTH: 2,
     MAX_lENGTH: 20,

@@ -49,7 +49,7 @@ export class UsersService implements IUserService {
       );
     }
 
-    const role = await this.userRolesService.getByRole(USER.ROLE.VALUES.USER);
+    const role = await this.userRolesService.getByRole(USER.ROLE.VALUES.R1);
 
     // call repo
     return await this.repo.create({ ...data, roleId: role.id });

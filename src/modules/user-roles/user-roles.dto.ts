@@ -14,7 +14,7 @@ export class CreateUserRoleDto {
   @MaxLength(USER_ROLE.NAME.MAX_lENGTH)
   name: string;
 
-  @IsIn([USER_ROLE.ROLE.VALUES.ROOT, USER_ROLE.ROLE.VALUES.USER])
+  @IsIn([USER_ROLE.ROLE.VALUES.R0, USER_ROLE.ROLE.VALUES.R1])
   value: TUserRole['value'];
 }
 
@@ -26,6 +26,6 @@ export class UpdateUserRoleDto {
   name?: string;
 
   @IsOptional()
-  @IsIn([USER_ROLE.ROLE.VALUES.ROOT, USER_ROLE.ROLE.VALUES.USER])
+  @IsIn([USER_ROLE.ROLE.VALUES.R0, USER_ROLE.ROLE.VALUES.R1])
   value?: TUserRole['value'];
 }

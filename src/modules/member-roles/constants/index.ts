@@ -1,8 +1,8 @@
 export const MEMBER_ROLE = {
   ROLE: {
     VALUES: {
-      MANAGER: 'MANAGER',
-      EDITOR: 'EDITOR',
+      R0: 'MANAGER',
+      R1: 'EDITOR',
     },
     MIN_LENGTH: 2,
     MAX_lENGTH: 20,

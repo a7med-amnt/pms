@@ -14,6 +14,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { I18nService } from 'nestjs-i18n';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class MemberRepo implements IMemberRepo {
@@ -56,10 +57,13 @@ export class MemberRepo implements IMemberRepo {
     }
   }
 
-  async getMember(memberId: Member['id']): ModelMemberOut {
+  async getMember(
+    memberId: Member['id'],
+    ops: { accBy: Prisma.MemberWhereInput } = { accBy: {} },
+  ): ModelMemberOut {
     try {
       return await this.prisma.member.findUniqueOrThrow({
-        where: { id: memberId },
+        where: { id: memberId, AND: [ops.accBy] },
       });
     } catch (error) {
       console.log(error);
@@ -75,10 +79,13 @@ export class MemberRepo implements IMemberRepo {
     }
   }
 
-  async getMembersForProject(projectId: Member['projectId']): ModelMembersOut {
+  async getMembersForProject(
+    projectId: Member['projectId'],
+    ops: { accBy: Prisma.MemberWhereInput } = { accBy: {} },
+  ): ModelMembersOut {
     try {
       return await this.prisma.member.findMany({
-        where: { projectId },
+        where: { projectId, AND: [ops.accBy] },
       });
     } catch (error) {
       console.log(error);

@@ -1,6 +1,18 @@
-import { Body, Controller, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { IInviteController, TDtoInvite, TDtoInvites, TInvite } from './types';
-import { CreateInviteDto, UpdateInviteDto } from './invite.dto';
+import {
+  CreateInviteDto,
+  UpdateInviteApprovalDto,
+  UpdateInviteDto,
+} from './invite.dto';
 import { InvitesService } from './invites.service';
 import { I18nService } from 'nestjs-i18n';
 
@@ -10,6 +22,21 @@ export class InvitesController implements IInviteController {
     private readonly service: InvitesService,
     private readonly i18n: I18nService,
   ) {}
+
+  @Patch('approval/project/:projectId/:inviteId')
+  async updateStateByInviteId(
+    @Param('inviteId') inviteId: TInvite['id'],
+    @Body() data: UpdateInviteApprovalDto,
+  ): TDtoInvite {
+    const invite = await this.service.updateStateByInviteId(inviteId, {
+      value: data.state,
+    });
+
+    return {
+      messsage: this.i18n.t('invite.success.update'),
+      data: invite,
+    };
+  }
 
   @Post('project/:projectId/user/:userId')
   async create(
@@ -29,16 +56,55 @@ export class InvitesController implements IInviteController {
       data: invite,
     };
   }
-  getInvitesByUserId(userId: TInvite['inviteeId']): TDtoInvites {
-    throw new Error('Method not implemented.');
+
+  @Get('/user/:userId')
+  async getInvitesByUserId(
+    @Param('userId') userId: TInvite['inviteeId'],
+  ): TDtoInvites {
+    const invites = await this.service.getInvitesByUserId(userId);
+
+    return {
+      messsage: this.i18n.t('invite.success.find'),
+      data: invites,
+    };
   }
-  getInvitesByProjectId(projectId: TInvite['projectId']): TDtoInvites {
-    throw new Error('Method not implemented.');
+
+  @Get('project/:projectId')
+  async getInvitesByProjectId(
+    @Param('projectId') projectId: TInvite['projectId'],
+  ): TDtoInvites {
+    const invites = await this.service.getInvitesByProjectId(projectId);
+
+    return {
+      messsage: this.i18n.t('invite.success.find'),
+      data: invites,
+    };
   }
-  deleteByInviteId(inviteId: TInvite['id']): TDtoInvite {
-    throw new Error('Method not implemented.');
+
+  @Delete('project/:projectId/:inviteId')
+  async deleteByInviteId(
+    @Param('inviteId') inviteId: TInvite['id'],
+  ): TDtoInvite {
+    const invite = await this.service.deleteByInviteId(inviteId);
+
+    return {
+      messsage: this.i18n.t('invite.success.delete'),
+      data: invite,
+    };
   }
-  updateByInviteId(inviteId: TInvite['id'], data: UpdateInviteDto): TDtoInvite {
-    throw new Error('Method not implemented.');
+
+  @Patch('project/:projectId/:inviteId')
+  async updateByInviteId(
+    @Param('inviteId') inviteId: TInvite['id'],
+    @Body() data: UpdateInviteDto,
+  ): TDtoInvite {
+    const invite = await this.service.updateByInviteId(inviteId, {
+      value: data.role,
+    });
+
+    return {
+      messsage: this.i18n.t('invite.success.update'),
+      data: invite,
+    };
   }
 }

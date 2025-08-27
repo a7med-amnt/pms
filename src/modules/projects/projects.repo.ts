@@ -6,7 +6,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { I18nService } from 'nestjs-i18n';
 import { IProjectsRepo } from './types/interfaces';
-import { Project } from '@prisma/client';
+import { Prisma, Project } from '@prisma/client';
 import {
   ProjectModelIn,
   ProjectModelOut,
@@ -29,9 +29,7 @@ export class ProjectsRepo implements IProjectsRepo {
     creatorId: Project['creatorId'],
   ): ProjectModelOut {
     try {
-      const role = await this.memberRoles.getByRole(
-        MEMBER_ROLE.ROLE.VALUES.MANAGER,
-      );
+      const role = await this.memberRoles.getByRole(MEMBER_ROLE.ROLE.VALUES.R0);
 
       return await this.prisma.project.create({
         data: {
@@ -78,9 +76,14 @@ export class ProjectsRepo implements IProjectsRepo {
     }
   }
 
-  async getById(id: Project['id']): ProjectModelOut {
+  async getById(
+    id: Project['id'],
+    ops: { accBy: Prisma.ProjectWhereInput } = { accBy: {} },
+  ): ProjectModelOut {
     try {
-      return await this.prisma.project.findUniqueOrThrow({ where: { id } });
+      return await this.prisma.project.findUniqueOrThrow({
+        where: { id, AND: [ops.accBy] },
+      });
     } catch (error) {
       if (
         error instanceof PrismaClientKnownRequestError &&
@@ -96,10 +99,13 @@ export class ProjectsRepo implements IProjectsRepo {
     }
   }
 
-  async getAllForUser(userId: string): ProjectsModelOut {
+  async getAllForUser(
+    userId: string,
+    ops: Prisma.ProjectWhereInput = {},
+  ): ProjectsModelOut {
     try {
       return await this.prisma.project.findMany({
-        where: { members: { some: { inviteeId: userId } } },
+        where: { AND: [{ members: { some: { inviteeId: userId } } }, ops] },
       });
     } catch (error) {
       console.log(error);

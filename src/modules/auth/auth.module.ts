@@ -16,7 +16,7 @@ import { JwtAuthGuard } from './guard/jwt.guard';
     JwtModule.registerAsync({
       useFactory: (configService: ConfigService) => ({
         secret: configService.get<string>('JWT_ACCESS_TOKEN'),
-        signOptions: { expiresIn: '1d' },
+        signOptions: { expiresIn: '10d' },
       }),
       inject: [ConfigService],
     }),

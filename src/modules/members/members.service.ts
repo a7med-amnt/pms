@@ -10,6 +10,7 @@ import { MemberRepo } from './members.repo';
 import { UpdateMemberDto } from './members.dto';
 import { MemberRolesService } from '../member-roles/member-roles.service';
 import { MEMBER } from './constants';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class MemberService implements IMemberService {
@@ -24,9 +25,7 @@ export class MemberService implements IMemberService {
     projectId: Member['projectId'],
   ): ModelMemberOut {
     const memberRole = await this.memberRolesService.getByRole(
-      'role' in data && data.role !== undefined
-        ? data.role
-        : MEMBER.ROLES.EDITOR,
+      'role' in data && data.role !== undefined ? data.role : MEMBER.ROLES.R1,
     );
     return await this.repo.update(
       { roleId: memberRole.id },
@@ -42,12 +41,18 @@ export class MemberService implements IMemberService {
     return await this.delete(memberId, projectId);
   }
 
-  async getMember(memberId: Member['id']): ModelMemberOut {
-    return await this.repo.getMember(memberId);
+  async getMember(
+    memberId: Member['id'],
+    ops?: { accBy: Prisma.MemberWhereInput },
+  ): ModelMemberOut {
+    return await this.repo.getMember(memberId, ops);
   }
 
-  async getMembersForProject(projectId: Member['projectId']): ModelMembersOut {
-    return await this.repo.getMembersForProject(projectId);
+  async getMembersForProject(
+    projectId: Member['projectId'],
+    ops?: { accBy: Prisma.MemberWhereInput },
+  ): ModelMembersOut {
+    return await this.repo.getMembersForProject(projectId, ops);
   }
 
   async getMemberByInviteeIdAndProjectId(

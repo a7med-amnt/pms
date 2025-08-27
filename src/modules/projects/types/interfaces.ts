@@ -1,5 +1,6 @@
+import { Prisma } from '@prisma/client';
 import {
-  Project,
+  TProject as Project,
   ProjectModelIn,
   ProjectModelOut,
   ProjectsModelOut,
@@ -15,8 +16,14 @@ export interface IProjectsRepo {
   ): ProjectModelOut;
   update(data: ProjectModelIn, id: Project['id']): ProjectModelOut;
   delete(id: Project['id']): ProjectModelOut;
-  getById(id: Project['id']): ProjectModelOut;
-  getAllForUser(userId: string): ProjectsModelOut;
+  getById(
+    id: Project['id'],
+    ops?: { accBy?: Prisma.ProjectWhereInput },
+  ): ProjectModelOut;
+  getAllForUser(
+    userId: string,
+    ops: Prisma.ProjectWhereInput,
+  ): ProjectsModelOut;
 }
 
 export interface IProjectsService {
@@ -26,8 +33,14 @@ export interface IProjectsService {
   ): ProjectModelOut;
   update(data: Partial<ProjectModelIn>, id: Project['id']): ProjectModelOut;
   delete(id: Project['id']): ProjectModelOut;
-  getById(id: Project['id']): ProjectModelOut;
-  getAllForUser(userId: string): ProjectsModelOut;
+  getById(
+    id: Project['id'],
+    ops?: { accBy?: Prisma.ProjectWhereInput },
+  ): ProjectModelOut;
+  getAllForUser(
+    userId: string,
+    ops?: Prisma.ProjectWhereInput,
+  ): ProjectsModelOut;
 }
 
 export interface IProjectsController {
@@ -37,6 +50,9 @@ export interface IProjectsController {
   ): ResponseProjectDto;
   update(data: RequestUpdateProjectDto, id: Project['id']): ResponseProjectDto;
   delete(id: Project['id']): ResponseProjectDto;
-  getById(id: Project['id']): ResponseProjectDto;
-  getAllForUser(userId: string): ResponseProjectDto;
+  getById(
+    id: Project['id'],
+    accBy: Prisma.ProjectWhereInput,
+  ): ResponseProjectDto;
+  getAllForUser(userId: string, ...args: any): ResponseProjectDto;
 }

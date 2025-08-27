@@ -62,6 +62,6 @@ export class UsersController implements IUserController {
 
   @Get()
   async getMany(): Promise<Omit<User, 'password'>[]> {
-    return this.users.getMany();
+    return await this.users.getMany();
   }
 }

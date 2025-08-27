@@ -4,13 +4,13 @@ import { MEMBER_ROLE } from '../member-roles/constants';
 import { INVITE_STATES } from '../invite-states/constants';
 
 export class CreateInviteDto {
-  @IsIn([MEMBER_ROLE.ROLE.VALUES.EDITOR, MEMBER_ROLE.ROLE.VALUES.MANAGER])
+  @IsIn([MEMBER_ROLE.ROLE.VALUES.R0, MEMBER_ROLE.ROLE.VALUES.R1])
   role: MemberRole['value'];
 }
 
 export class UpdateInviteDto {
   @IsOptional()
-  @IsIn([MEMBER_ROLE.ROLE.VALUES.EDITOR, MEMBER_ROLE.ROLE.VALUES.MANAGER])
+  @IsIn([MEMBER_ROLE.ROLE.VALUES.R0, MEMBER_ROLE.ROLE.VALUES.R1])
   role: MemberRole['value'];
 }
 

@@ -7,16 +7,18 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { IProjectsController } from './types/interfaces';
-import { Project } from '@prisma/client';
+import { Prisma, Project } from '@prisma/client';
 import { ResponseProjectDto } from './types/entities';
 import { CreateProjectDto, UpdateProjectDto } from './project.dto';
-import { NoPolicies, Policies, UserId } from 'src/common';
+import { AccBy, Policies, UserId } from 'src/common';
 import { ProjectsService } from './projects.service';
 import { I18nService } from 'nestjs-i18n';
-import { MemberService } from '../members/members.service';
+import { ProjectsGuard } from './projects.guard';
 
+@UseGuards(ProjectsGuard)
 @Controller('projects')
 export class ProjectsController implements IProjectsController {
   constructor(
@@ -38,66 +40,42 @@ export class ProjectsController implements IProjectsController {
     };
   }
 
-  @Patch(':id')
-  @Policies(
-    'update',
-    'Projcet',
-    async (moduleRef, meta) => {
-      const serv = moduleRef.get<MemberService>(MemberService, {
-        strict: false,
-      });
-      const member = await serv.getMemberByUserIdAndProjectIdWithRole(
-        meta.user.id,
-        meta.param.id,
-      );
-
-      return {
-        ...meta.user,
-        currentMembership: {
-          id: member.id,
-          role: member.role.value,
-          projectId: member.projectId,
-        },
-      };
-    },
-    async (modref, meta) => {
-      const serv = modref.get<ProjectsService>(ProjectsService, {
-        strict: false,
-      });
-      const target = await serv.getById(meta.param.id);
-      return target;
-    },
-  )
+  @Patch(':projectId')
+  @Policies('update', 'Projcet')
   async update(
     @Body() data: UpdateProjectDto,
-    @Param('id', ParseUUIDPipe) id: Project['id'],
+    @Param('projectId', ParseUUIDPipe) id: Project['id'],
   ): ResponseProjectDto {
     const project = await this.service.update(data, id);
     return { messsage: this.i18n.t('project.success.update'), data: project };
   }
 
-  @Delete(':id')
+  @Delete(':projectId')
+  @Policies('update', 'Projcet')
   async delete(
-    @Param('id', ParseUUIDPipe) id: Project['id'],
+    @Param('projectId', ParseUUIDPipe) id: Project['id'],
   ): ResponseProjectDto {
     const project = await this.service.delete(id);
     return { messsage: this.i18n.t('project.success.delete'), data: project };
   }
 
-  @Get(':id')
+  @Get(':projectId')
+  @Policies('read', 'Projcet', { skepTarget: true, accBy: true })
   async getById(
-    @Param('id', ParseUUIDPipe) id: Project['id'],
+    @Param('projectId', ParseUUIDPipe) id: Project['id'],
+    @AccBy() accBy: Prisma.ProjectWhereInput,
   ): ResponseProjectDto {
-    const project = await this.service.getById(id);
+    const project = await this.service.getById(id, { accBy });
     return { messsage: this.i18n.t('project.success.find'), data: project };
   }
 
   @Get('user/:userId')
-  @NoPolicies()
+  @Policies('read', 'Projcet', { skepTarget: true, accBy: true })
   async getAllForUser(
     @Param('userId', ParseUUIDPipe) userId: string,
+    @AccBy() accBy: Prisma.ProjectWhereInput,
   ): ResponseProjectDto {
-    const project = await this.service.getAllForUser(userId);
+    const project = await this.service.getAllForUser(userId, accBy);
     return { messsage: this.i18n.t('project.success.find'), data: project };
   }
 }

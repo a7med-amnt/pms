@@ -8,20 +8,11 @@ import {
   Task,
   TaskState,
   User,
-  UserRole,
 } from '@prisma/client';
 import { PureAbility } from '@casl/ability';
 import { PrismaQuery, Subjects } from '@casl/prisma';
+import { TAuthzUser } from 'src/common';
 
-export type TAuthzUser = {
-  id: string;
-  role: UserRole['value'];
-  currentMembership?: {
-    id: string;
-    role: MemberRole['value'];
-    projectId: string;
-  };
-};
 export type TActions = 'read' | 'update' | 'create' | 'delete' | 'manage';
 export type TModelsNames = Prisma.ModelName;
 export type TModels = {
@@ -36,8 +27,8 @@ export type TModels = {
 };
 export type TAppSubjects = Subjects<TModels> | 'all';
 
-export type AppAbility = PureAbility<[TActions, TAppSubjects], PrismaQuery>;
+export type TAppAbility = PureAbility<[TActions, TAppSubjects], PrismaQuery>;
 
 export interface IPoliciesService {
-  defineAbilityFor(user: TAuthzUser): AppAbility;
+  defineAbilityFor(user: TAuthzUser): TAppAbility;
 }

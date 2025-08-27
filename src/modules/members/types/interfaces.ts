@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { UpdateMemberDto } from '../members.dto';
 import {
   Member,
@@ -18,12 +19,18 @@ export interface IMemberRepo {
     memberId: Member['id'],
     projectId: Member['projectId'],
   ): ModelMemberOut;
-  getMember(memberId: Member['id']): ModelMemberOut;
+  getMember(
+    memberId: Member['id'],
+    ops: { accBy: Prisma.MemberWhereInput },
+  ): ModelMemberOut;
   getMemberByInviteeIdAndProjectId(
     inviteeId: Member['inviteeId'],
     projectId: Member['projectId'],
   ): ModelMemberOut;
-  getMembersForProject(projectId: Member['projectId']): ModelMembersOut;
+  getMembersForProject(
+    projectId: Member['projectId'],
+    ops: { accBy: Prisma.MemberWhereInput },
+  ): ModelMembersOut;
   getMemberByUserIdAndProjectIdWithRole(
     inviteeId: Member['inviteeId'],
     projectId: Member['projectId'],
@@ -40,12 +47,18 @@ export interface IMemberService {
     memberId: Member['id'],
     projectId: Member['projectId'],
   ): ModelMemberOut;
-  getMember(memberId: Member['id']): ModelMemberOut;
+  getMember(
+    memberId: Member['id'],
+    ops?: { accBy?: Prisma.MemberWhereInput },
+  ): ModelMemberOut;
   getMemberByInviteeIdAndProjectId(
     inviteeId: Member['inviteeId'],
     projectId: Member['projectId'],
   ): ModelMemberOut;
-  getMembersForProject(projectId: Member['projectId']): ModelMembersOut;
+  getMembersForProject(
+    projectId: Member['projectId'],
+    ops?: { accBy?: Prisma.MemberWhereInput },
+  ): ModelMembersOut;
   getMemberByUserIdAndProjectIdWithRole(
     inviteeId: Member['inviteeId'],
     projectId: Member['projectId'],
@@ -62,6 +75,12 @@ export interface IMemberController {
     memberId: Member['id'],
     projectId: Member['projectId'],
   ): ResponseMemberDto;
-  getMember(memberId: Member['id']): ResponseMemberDto;
-  getMembersForProject(projectId: Member['projectId']): ResponseMemberDto;
+  getMember(
+    memberId: Member['id'],
+    accBy: Prisma.MemberWhereInput,
+  ): ResponseMemberDto;
+  getMembersForProject(
+    projectId: Member['projectId'],
+    accBy: Prisma.MemberWhereInput,
+  ): ResponseMemberDto;
 }

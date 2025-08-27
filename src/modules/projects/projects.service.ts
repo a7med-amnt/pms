@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { IProjectsService } from './types/interfaces';
-import { Project } from '@prisma/client';
+import { Prisma, Project } from '@prisma/client';
 import {
   ProjectModelIn,
   ProjectModelOut,
@@ -34,11 +34,17 @@ export class ProjectsService implements IProjectsService {
     return await this.repo.delete(id);
   }
 
-  async getById(id: Project['id']): ProjectModelOut {
-    return await this.repo.getById(id);
+  async getById(
+    id: Project['id'],
+    ops?: { accBy: Prisma.ProjectWhereInput },
+  ): ProjectModelOut {
+    return await this.repo.getById(id, ops);
   }
 
-  async getAllForUser(userId: string): ProjectsModelOut {
-    return await this.repo.getAllForUser(userId);
+  async getAllForUser(
+    userId: string,
+    ops?: Prisma.ProjectWhereInput,
+  ): ProjectsModelOut {
+    return await this.repo.getAllForUser(userId, ops);
   }
 }

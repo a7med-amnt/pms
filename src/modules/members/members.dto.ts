@@ -3,7 +3,7 @@ import { MEMBER } from './constants';
 import { MemberRolesValues } from '@prisma/client';
 
 export class UpdateMemberDto {
-  @IsIn([MEMBER.ROLES.MANAGER, MEMBER.ROLES.EDITOR])
+  @IsIn([MEMBER.ROLES.R0, MEMBER.ROLES.R1])
   @IsOptional()
   role?: MemberRolesValues;
 }
