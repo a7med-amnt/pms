@@ -93,7 +93,7 @@ export class InvitesRepo implements IInviteRepo {
       );
 
       // check if accept
-      if (inviteState.value == INVITE_STATES.STATE.VALUES.ACCEPT) {
+      if (inviteState.value == INVITE_STATES.STATE.VALUES.V1) {
         // get invite
         const invite = await this.prisma.invite.findFirstOrThrow({
           where: { id: inviteId },
@@ -114,7 +114,7 @@ export class InvitesRepo implements IInviteRepo {
             }),
           ])
         )[0];
-      } else if (inviteState.value == INVITE_STATES.STATE.VALUES.REJECT) {
+      } else if (inviteState.value == INVITE_STATES.STATE.VALUES.V2) {
         return await this.prisma.invite.update({
           where: { id: inviteId },
           data: { inviteStateId: data.inviteStateId },

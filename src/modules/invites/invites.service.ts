@@ -27,7 +27,7 @@ export class InvitesService implements IInviteService {
 
     // get invite state id
     const inviteState = await this.inviteStateService.getByValue(
-      INVITE_STATES.STATE.VALUES.WAIT,
+      INVITE_STATES.STATE.VALUES.V0,
     );
 
     return await this.repo.create({

@@ -1,9 +1,9 @@
 export const INVITE_STATES = {
   STATE: {
     VALUES: {
-      WAIT: 'WAIT',
-      REJECT: 'REJECT',
-      ACCEPT: 'ACCEPT',
+      V0: 'WAIT',
+      V1: 'REJECT',
+      V2: 'ACCEPT',
     },
   },
 } as const;

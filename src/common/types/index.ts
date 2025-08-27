@@ -44,3 +44,11 @@ export type TAuthzUserWithMembership = TAuthzUser & {
     projectId: string;
   };
 };
+
+export type TAuthzUserWithOptionalMembership = TAuthzUser & {
+  member?: {
+    id: string;
+    role: MemberRole['value'];
+    projectId: string;
+  };
+};

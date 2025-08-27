@@ -8,6 +8,7 @@ import {
   TAppAbility,
   TAppSubjects,
   TAuthzUserWithMembership,
+  TAuthzUserWithOptionalMembership,
   TPoliciesMetadata,
 } from 'src/common';
 import { Request } from 'express';
@@ -33,11 +34,6 @@ export abstract class BasePolicy implements IPolicyService {
     const userId = (req.user as TAuthzUserWithMembership).id;
     const projectId = req.params.projectId;
 
-    if (!projectId)
-      return {
-        ...user,
-      };
-
     const member =
       await this.membersService.getMemberByUserIdAndProjectIdWithRole(
         userId,
@@ -52,6 +48,42 @@ export abstract class BasePolicy implements IPolicyService {
         projectId: member.projectId,
       },
     };
+  }
+
+  async getUserWithOptionalMembership(
+    ctx: ExecutionContext,
+  ): Promise<TAuthzUserWithOptionalMembership> {
+    const req = ctx.switchToHttp().getRequest<Request>();
+    const user = req.user as TAuthzUserWithMembership;
+    const userId = (req.user as TAuthzUserWithMembership).id;
+    const projectId = req.params.projectId;
+
+    if (!projectId)
+      return {
+        ...user,
+      };
+
+    try {
+      const member =
+        await this.membersService.getMemberByUserIdAndProjectIdWithRole(
+          userId,
+          projectId,
+        );
+
+      return {
+        ...user,
+        member: {
+          id: member.id,
+          role: member.role.value,
+          projectId: member.projectId,
+        },
+      };
+    } catch (error) {
+      console.error(error);
+      return {
+        ...user,
+      };
+    }
   }
 
   getMetadata(ctx: ExecutionContext): TPoliciesMetadata | never {

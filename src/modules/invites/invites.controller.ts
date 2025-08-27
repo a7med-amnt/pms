@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { IInviteController, TDtoInvite, TDtoInvites, TInvite } from './types';
 import {
@@ -15,8 +16,11 @@ import {
 } from './invite.dto';
 import { InvitesService } from './invites.service';
 import { I18nService } from 'nestjs-i18n';
+import { InvitesGuard } from './invtes.guard';
+import { Policies } from 'src/common';
 
 @Controller('invites')
+@UseGuards(InvitesGuard)
 export class InvitesController implements IInviteController {
   constructor(
     private readonly service: InvitesService,
@@ -24,6 +28,7 @@ export class InvitesController implements IInviteController {
   ) {}
 
   @Patch('approval/project/:projectId/:inviteId')
+  @Policies('update', 'Invite', { field: 'state' })
   async updateStateByInviteId(
     @Param('inviteId') inviteId: TInvite['id'],
     @Body() data: UpdateInviteApprovalDto,
@@ -39,6 +44,7 @@ export class InvitesController implements IInviteController {
   }
 
   @Post('project/:projectId/user/:userId')
+  @Policies('create', 'Invite')
   async create(
     @Body() data: CreateInviteDto,
     @Param('projectId') projectId: TInvite['projectId'],
@@ -58,6 +64,7 @@ export class InvitesController implements IInviteController {
   }
 
   @Get('/user/:userId')
+  @Policies('read', 'Invite', { accBy: true, skepTarget: true })
   async getInvitesByUserId(
     @Param('userId') userId: TInvite['inviteeId'],
   ): TDtoInvites {
@@ -70,6 +77,7 @@ export class InvitesController implements IInviteController {
   }
 
   @Get('project/:projectId')
+  @Policies('read', 'Invite', { accBy: true, skepTarget: true })
   async getInvitesByProjectId(
     @Param('projectId') projectId: TInvite['projectId'],
   ): TDtoInvites {
@@ -82,6 +90,7 @@ export class InvitesController implements IInviteController {
   }
 
   @Delete('project/:projectId/:inviteId')
+  @Policies('delete', 'Invite')
   async deleteByInviteId(
     @Param('inviteId') inviteId: TInvite['id'],
   ): TDtoInvite {
@@ -94,6 +103,9 @@ export class InvitesController implements IInviteController {
   }
 
   @Patch('project/:projectId/:inviteId')
+  @Policies('update', 'Invite', {
+    field: 'data',
+  })
   async updateByInviteId(
     @Param('inviteId') inviteId: TInvite['id'],
     @Body() data: UpdateInviteDto,
