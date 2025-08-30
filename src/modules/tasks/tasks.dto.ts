@@ -40,7 +40,7 @@ export class UpdateTaskDto {
   @IsOptional()
   assigneeId?: TTask['assigneeId'];
 
-  @IsIn([TASK.STATE.VALUES.V2, TASK.STATE.VALUES.V3])
+  @IsIn([TASK.STATE.VALUES.V1, TASK.STATE.VALUES.V2])
   @IsOptional()
   state?: TTaskState['value'];
 }

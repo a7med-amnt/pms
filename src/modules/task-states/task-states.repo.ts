@@ -25,7 +25,7 @@ export class TaskStatesRepo implements ITaskStateRepo {
         error instanceof PrismaClientKnownRequestError &&
         'P2025' === error.code
       ) {
-        throw new NotFoundException(this.i18n.t('project.error.not_found'));
+        throw new NotFoundException(this.i18n.t('task_state.error.not_found'));
       }
 
       console.log(error);

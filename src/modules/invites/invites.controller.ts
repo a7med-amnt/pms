@@ -7,8 +7,15 @@ import {
   Patch,
   Post,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
-import { IInviteController, TDtoInvite, TDtoInvites, TInvite } from './types';
+import {
+  IInviteController,
+  TDtoInvite,
+  TDtoInvites,
+  TDtoInviteWithState,
+  TInvite,
+} from './types';
 import {
   CreateInviteDto,
   UpdateInviteApprovalDto,
@@ -17,7 +24,9 @@ import {
 import { InvitesService } from './invites.service';
 import { I18nService } from 'nestjs-i18n';
 import { InvitesGuard } from './invtes.guard';
-import { Policies } from 'src/common';
+import { AccBy, Member, Policies } from 'src/common';
+import { Prisma } from '@prisma/client';
+import { GetMemberInterceptor } from 'src/common/interceptors';
 
 @Controller('invites')
 @UseGuards(InvitesGuard)
@@ -45,16 +54,18 @@ export class InvitesController implements IInviteController {
 
   @Post('project/:projectId/user/:userId')
   @Policies('create', 'Invite')
+  @UseInterceptors(GetMemberInterceptor)
   async create(
     @Body() data: CreateInviteDto,
     @Param('projectId') projectId: TInvite['projectId'],
     @Param('userId') inviteeId: TInvite['inviteeId'],
+    @Member('id') inviterId: TInvite['inviterId'],
   ): TDtoInvite {
     const invite = await this.service.create({
       projectId,
       inviteeId,
       roleValue: data.role,
-      inviterId: null,
+      inviterId,
     });
 
     return {
@@ -67,8 +78,11 @@ export class InvitesController implements IInviteController {
   @Policies('read', 'Invite', { accBy: true, skepTarget: true })
   async getInvitesByUserId(
     @Param('userId') userId: TInvite['inviteeId'],
+    @AccBy() accBy: Prisma.InviteWhereInput,
   ): TDtoInvites {
-    const invites = await this.service.getInvitesByUserId(userId);
+    const invites = await this.service.getInvitesByUserId(userId, {
+      repo: { where: accBy },
+    });
 
     return {
       messsage: this.i18n.t('invite.success.find'),
@@ -80,8 +94,11 @@ export class InvitesController implements IInviteController {
   @Policies('read', 'Invite', { accBy: true, skepTarget: true })
   async getInvitesByProjectId(
     @Param('projectId') projectId: TInvite['projectId'],
+    @AccBy() accBy: Prisma.InviteWhereInput,
   ): TDtoInvites {
-    const invites = await this.service.getInvitesByProjectId(projectId);
+    const invites = await this.service.getInvitesByProjectId(projectId, {
+      repo: { where: accBy },
+    });
 
     return {
       messsage: this.i18n.t('invite.success.find'),
@@ -116,6 +133,22 @@ export class InvitesController implements IInviteController {
 
     return {
       messsage: this.i18n.t('invite.success.update'),
+      data: invite,
+    };
+  }
+
+  @Get('project/:projectId/:inviteId')
+  @Policies('read', 'Invite', { accBy: true })
+  async getInviteByInviteIdWithState(
+    inviteId: TInvite['id'],
+    accBy: Prisma.InviteWhereInput,
+  ): TDtoInviteWithState {
+    const invite = await this.service.getInviteByInviteIdWithState(inviteId, {
+      repo: { where: accBy },
+    });
+
+    return {
+      messsage: this.i18n.t('invite.success.find'),
       data: invite,
     };
   }

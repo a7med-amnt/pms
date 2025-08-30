@@ -1,6 +1,7 @@
 import { Prisma, Task as TPrismaTask } from '@prisma/client';
 import { CreateTaskDto, UpdateTaskDto } from '../tasks.dto';
 import { IResponse } from 'src/common';
+import { TTaskState } from 'src/modules/task-states/types';
 
 export type TTask = TPrismaTask;
 
@@ -23,7 +24,7 @@ export type TModelTaskRepoCreateIn = {
 export type TModelTaskRepoUpdateIn = {
   name?: TTask['name'];
   description?: TTask['description'];
-  taskStateId?: TTask['taskStateId'];
+  state?: TTaskState['value'];
   assigneeId?: TTask['assigneeId'];
 };
 

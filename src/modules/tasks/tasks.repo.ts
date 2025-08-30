@@ -38,8 +38,16 @@ export class TasksRepo implements ITaskRepo {
     taskId: TTask['id'],
     data: TModelTaskRepoUpdateIn,
   ): TModelTask {
+    const { state, assigneeId, ...rest } = data;
     try {
-      return await this.prisma.task.update({ data, where: { id: taskId } });
+      return await this.prisma.task.update({
+        data: {
+          ...(state ? { taskState: { connect: { value: state } } } : {}),
+          ...(assigneeId ? { assignee: { connect: { id: assigneeId } } } : {}),
+          ...rest,
+        },
+        where: { id: taskId },
+      });
     } catch (error) {
       console.error(error);
       throw new InternalServerErrorException(

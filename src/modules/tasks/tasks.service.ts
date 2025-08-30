@@ -23,7 +23,7 @@ export class TasksService implements ITaskService {
 
   async create(data: TModelTaskServiceCreateIn): TModelTask {
     // get default state
-    const state = await this.taskStatesService.getByValue(TASK.STATE.VALUES.V1);
+    const state = await this.taskStatesService.getByValue(TASK.STATE.VALUES.V0);
 
     return await this.repo.create({ ...data, taskStateId: state.id });
   }

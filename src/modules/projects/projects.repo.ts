@@ -105,7 +105,9 @@ export class ProjectsRepo implements IProjectsRepo {
   ): ProjectsModelOut {
     try {
       return await this.prisma.project.findMany({
-        where: { AND: [{ members: { some: { inviteeId: userId } } }, ops] },
+        where: {
+          AND: [{ members: { some: { inviteeId: userId } } }, ops],
+        },
       });
     } catch (error) {
       console.log(error);

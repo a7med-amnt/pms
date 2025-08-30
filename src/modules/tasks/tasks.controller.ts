@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 import { ITaskController, TDtoTask, TDtoTasks, TTask } from './types';
 import { Prisma } from '@prisma/client';
@@ -15,6 +16,7 @@ import { AccBy, Member, Policies } from 'src/common';
 import { TasksService } from './tasks.service';
 import { I18nService } from 'nestjs-i18n';
 import { TasksGuard } from './tasks.guard';
+import { GetMemberInterceptor } from 'src/common/interceptors';
 
 @Controller('tasks')
 @UseGuards(TasksGuard)
@@ -25,13 +27,13 @@ export class TasksController implements ITaskController {
   ) {}
 
   @Post('project/:projectId')
-  @Policies('create', 'Task')
+  @Policies('create', 'Task', { skepTarget: true })
+  @UseInterceptors(GetMemberInterceptor)
   async create(
     @Body() data: CreateTaskDto,
     @Param('projectId') projectId: TTask['projectId'],
     @Member('id') creatorId: TTask['creatorId'],
   ): TDtoTask {
-    console.log(creatorId);
     const task = await this.service.create({ ...data, projectId, creatorId });
 
     return {
@@ -40,7 +42,7 @@ export class TasksController implements ITaskController {
     };
   }
 
-  @Patch('project/:projectId')
+  @Patch('project/:projectId/:taskId')
   @Policies('update', 'Task')
   async update(
     @Body() data: UpdateTaskDto,
@@ -54,9 +56,9 @@ export class TasksController implements ITaskController {
     };
   }
 
-  @Delete('project/:projectId')
+  @Delete('project/:projectId/:taskId')
   @Policies('delete', 'Task')
-  async deleteById(taskId: TTask['id']): TDtoTask {
+  async deleteById(@Param('taskId') taskId: TTask['id']): TDtoTask {
     const task = await this.service.deleteById(taskId);
 
     return {
@@ -80,7 +82,7 @@ export class TasksController implements ITaskController {
   }
 
   @Get('project/:projectId')
-  @Policies('read', 'Task', { accBy: true })
+  @Policies('read', 'Task', { accBy: true, skepTarget: true })
   async getByProjectId(
     @Param('projectId') projectId: TTask['projectId'],
     @AccBy() accBy: Prisma.TaskWhereInput,
@@ -96,7 +98,7 @@ export class TasksController implements ITaskController {
   }
 
   @Get('project/:projectId/member/:memberId')
-  @Policies('read', 'Task', { accBy: true })
+  @Policies('read', 'Task', { accBy: true, skepTarget: true })
   async getByMemberId(
     @Param('memberId') memberId: TTask['assigneeId'],
     @AccBy() accBy: Prisma.TaskWhereInput,

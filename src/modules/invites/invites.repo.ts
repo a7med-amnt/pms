@@ -1,10 +1,16 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import {
   IInviteRepo,
   TInvite,
   TModelInvite,
   TModelInvites,
+  TModelInviteWithState,
   TRepoCreateInviteIn,
+  TRepoOptions,
   TRepoUpdateInviteApprovalIn,
   TRepoUpdateInviteIn,
 } from './types';
@@ -12,6 +18,8 @@ import { I18nService } from 'nestjs-i18n';
 import { PrismaService } from '../prisma/prisma.service';
 import { InviteStatesService } from '../invite-states/invite-states.service';
 import { INVITE_STATES } from '../invite-states/constants';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
+import { INVITE } from './constants';
 
 @Injectable()
 export class InvitesRepo implements IInviteRepo {
@@ -32,10 +40,13 @@ export class InvitesRepo implements IInviteRepo {
     }
   }
 
-  async getInvitesByUserId(userId: TInvite['inviteeId']): TModelInvites {
+  async getInvitesByUserId(
+    userId: TInvite['inviteeId'],
+    options: TRepoOptions,
+  ): TModelInvites {
     try {
       return await this.prisma.invite.findMany({
-        where: { inviteeId: userId },
+        where: { inviteeId: userId, AND: [{ ...options.where }] },
       });
     } catch (error) {
       console.log(error);
@@ -45,9 +56,14 @@ export class InvitesRepo implements IInviteRepo {
     }
   }
 
-  async getInvitesByProjectId(projectId: TInvite['projectId']): TModelInvites {
+  async getInvitesByProjectId(
+    projectId: TInvite['projectId'],
+    options: TRepoOptions,
+  ): TModelInvites {
     try {
-      return await this.prisma.invite.findMany({ where: { projectId } });
+      return await this.prisma.invite.findMany({
+        where: { projectId, AND: [{ ...options.where }] },
+      });
     } catch (error) {
       console.log(error);
       throw new InternalServerErrorException(
@@ -101,7 +117,10 @@ export class InvitesRepo implements IInviteRepo {
         return (
           await this.prisma.$transaction([
             this.prisma.invite.update({
-              where: { id: inviteId },
+              where: {
+                id: inviteId,
+                inviteState: { is: { value: INVITE.STATE.VALUES.V0 } },
+              },
               data: { inviteStateId: data.inviteStateId },
             }),
             this.prisma.member.create({
@@ -124,6 +143,29 @@ export class InvitesRepo implements IInviteRepo {
           this.i18n.t('common.database.error'),
         );
     } catch (error) {
+      console.log(error);
+      throw new InternalServerErrorException(
+        this.i18n.t('common.database.error'),
+      );
+    }
+  }
+
+  async getInviteByIdWithState(
+    inviteId: TInvite['id'],
+    options: TRepoOptions = { where: {} },
+  ): TModelInviteWithState {
+    try {
+      return await this.prisma.invite.findUniqueOrThrow({
+        where: { id: inviteId, AND: [{ ...options.where }] },
+        include: { inviteState: true },
+      });
+    } catch (error) {
+      if (
+        error instanceof PrismaClientKnownRequestError &&
+        'P2025' == error.code
+      ) {
+        throw new NotFoundException(this.i18n.t('invite.error.not_found'));
+      }
       console.log(error);
       throw new InternalServerErrorException(
         this.i18n.t('common.database.error'),

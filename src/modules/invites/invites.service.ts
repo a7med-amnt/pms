@@ -4,7 +4,9 @@ import {
   TInvite,
   TModelInvite,
   TModelInvites,
+  TModelInviteWithState,
   TServiceCreateInviteIn,
+  TServiceOptions,
   TServiceUpdateInviteApprovalIn,
   TServiceUpdateInviteIn,
 } from './types';
@@ -39,12 +41,18 @@ export class InvitesService implements IInviteService {
     });
   }
 
-  async getInvitesByUserId(userId: TInvite['inviteeId']): TModelInvites {
-    return await this.repo.getInvitesByUserId(userId);
+  async getInvitesByUserId(
+    userId: TInvite['inviteeId'],
+    options: TServiceOptions,
+  ): TModelInvites {
+    return await this.repo.getInvitesByUserId(userId, options.repo);
   }
 
-  async getInvitesByProjectId(projectId: TInvite['projectId']): TModelInvites {
-    return await this.repo.getInvitesByProjectId(projectId);
+  async getInvitesByProjectId(
+    projectId: TInvite['projectId'],
+    options: TServiceOptions,
+  ): TModelInvites {
+    return await this.repo.getInvitesByProjectId(projectId, options.repo);
   }
 
   async deleteByInviteId(inviteId: TInvite['id']): TModelInvite {
@@ -73,5 +81,12 @@ export class InvitesService implements IInviteService {
     return await this.repo.updateStateByInviteId(inviteId, {
       inviteStateId: inviteState.id,
     });
+  }
+
+  async getInviteByInviteIdWithState(
+    inviteId: TInvite['id'],
+    options?: TServiceOptions,
+  ): TModelInviteWithState {
+    return await this.repo.getInviteByIdWithState(inviteId, options?.repo);
   }
 }

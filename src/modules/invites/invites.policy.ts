@@ -1,4 +1,4 @@
-import { ExecutionContext } from '@nestjs/common';
+import { ExecutionContext, Injectable } from '@nestjs/common';
 import {
   BasePolicy,
   TAppAbility,
@@ -15,6 +15,7 @@ import { MEMBER_ROLE } from '../member-roles/constants';
 import { USER_ROLE } from '../user-roles/constants';
 import { INVITE } from './constants';
 
+@Injectable()
 export class InvitePolicy extends BasePolicy {
   constructor(
     protected readonly membersService: MemberService,
@@ -34,7 +35,7 @@ export class InvitePolicy extends BasePolicy {
     const ability = this.defineAbilityFor(user);
 
     // if need accessableBy query, check to inject it in request
-    if (accBy) this.accBy(ctx, ability, 'Task');
+    if (accBy) this.accBy(ctx, ability, 'Invite');
 
     if (!skepTarget) {
       if (this.isNeedTarget(ability, action, subject, field)) {
@@ -53,7 +54,6 @@ export class InvitePolicy extends BasePolicy {
     const { can, build, cannot } = new AbilityBuilder<TAppAbility>(
       createPrismaAbility,
     );
-
     const { role: userRole } = user;
 
     // for root
@@ -78,8 +78,8 @@ export class InvitePolicy extends BasePolicy {
       member: { role: memberRole },
     } = user;
 
+    // for membership
     if (memberRole == MEMBER_ROLE.ROLE.VALUES.R0) {
-      // for membership
       // for manager member
       can('create', 'Invite');
       can('update', 'Invite', ['data'], { projectId: user.member.projectId });
@@ -100,6 +100,6 @@ export class InvitePolicy extends BasePolicy {
     const inviteId = req.params.inviteId;
     if (!inviteId) throw new Error('on info about target');
 
-    return await this.invitesService.deleteByInviteId(inviteId);
+    return await this.invitesService.getInviteByInviteIdWithState(inviteId);
   }
 }

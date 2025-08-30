@@ -1,6 +1,11 @@
 import { ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { BasePolicy, TAppAbility, TAuthzUserWithMembership } from 'src/common';
+import {
+  BasePolicy,
+  TAppAbility,
+  TAuthzUser,
+  TAuthzUserWithMembership,
+} from 'src/common';
 import { MemberService } from './members.service';
 import { AbilityBuilder, subject as caslSubject } from '@casl/ability';
 import { Member } from './types/entities';
@@ -76,9 +81,13 @@ export class MembersPolicy extends BasePolicy {
 
   async getTarget(ctx: ExecutionContext): Promise<Member> {
     const req = ctx.switchToHttp().getRequest<Request>();
-    const memberId = req.params.memberId;
-    if (!memberId) throw new Error('on info about target');
+    const projectId = req.params.projectId;
+    const userId = (req.user as TAuthzUser).id;
+    if (!userId || !projectId) throw new Error('on info about target');
 
-    return await this.membersService.getMember(memberId);
+    return await this.membersService.getMemberByInviteeIdAndProjectId(
+      userId,
+      projectId,
+    );
   }
 }
