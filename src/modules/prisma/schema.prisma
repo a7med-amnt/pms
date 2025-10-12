@@ -26,6 +26,7 @@ model User {
   members  Member[]
   projects Project[]
   invites  Invite[]
+  Session  Session[]
 
   @@map("users")
 }
@@ -175,4 +176,17 @@ model Invite {
 
   @@id([inviteeId, projectId])
   @@map("invites")
+}
+
+model Session {
+  id          String   @unique @default(uuid()) @db.Uuid
+  hashedToken String   @map("hashed_token")
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String   @map("user_id") @db.Uuid
+  rotation    DateTime
+  ttl         DateTime
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("sessions")
 }
