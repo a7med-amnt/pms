@@ -179,14 +179,16 @@ model Invite {
 }
 
 model Session {
-  id          String   @unique @default(uuid()) @db.Uuid
-  hashedToken String   @map("hashed_token")
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId      String   @map("user_id") @db.Uuid
-  rotation    DateTime
-  ttl         DateTime
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  id                 String    @unique @default(uuid()) @db.Uuid
+  token              String    @unique @db.VarChar(50)
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId             String    @map("user_id") @db.Uuid
+  invalidationReason String?   @map("invalidation_reason") @db.VarChar(50)
+  invalidationDate   DateTime? @map("invalidation_date")
+  status             Boolean
+  expiredAt          DateTime  @map("expired_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
 
   @@map("sessions")
 }

@@ -1,6 +1,6 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { IAuthService } from './types/interfaces';
-import { User } from '../users/types/entities';
+import { TUser, User } from '../users/types/entities';
 import { UsersService } from '../users/users.service';
 import { I18nService } from 'nestjs-i18n';
 import * as bcrypt from 'bcryptjs';
@@ -18,7 +18,7 @@ export class AuthService implements IAuthService {
     await this.users.create(data);
   }
 
-  async signin(data: Pick<User, 'email' | 'password'>): Promise<string> {
+  async signin(data: Pick<User, 'email' | 'password'>): Promise<TUser> {
     // check & get user
     const user = await this.users.getByEmail(data.email);
 
@@ -27,6 +27,6 @@ export class AuthService implements IAuthService {
     if (isIncorrect)
       throw new UnauthorizedException(this.i18n.t('user.incorrect_password'));
 
-    return this.jwt.sign({ sub: user.id, role: user.role.value });
+    return user;
   }
 }

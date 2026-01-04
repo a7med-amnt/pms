@@ -8,6 +8,9 @@ import { PassportModule } from '@nestjs/passport';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtAuthGuard } from './guard/jwt.guard';
+import { SessionsService } from './sessions.service';
+import { SessionsRepo } from './sessions.repo';
+import { SessionHttpUtils } from './sessions.utils';
 
 @Module({
   imports: [
@@ -16,7 +19,7 @@ import { JwtAuthGuard } from './guard/jwt.guard';
     JwtModule.registerAsync({
       useFactory: (configService: ConfigService) => ({
         secret: configService.get<string>('JWT_ACCESS_TOKEN'),
-        signOptions: { expiresIn: '10d' },
+        signOptions: { expiresIn: 5 * 60 },
       }),
       inject: [ConfigService],
     }),
@@ -25,6 +28,9 @@ import { JwtAuthGuard } from './guard/jwt.guard';
     AuthService,
     JwtStrategy,
     { provide: APP_GUARD, useClass: JwtAuthGuard },
+    SessionsService,
+    SessionsRepo,
+    SessionHttpUtils,
   ],
   controllers: [AuthController],
 })

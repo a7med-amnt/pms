@@ -1,7 +1,14 @@
-import { User } from 'src/modules/users/types/entities';
+import { TUser, User } from 'src/modules/users/types/entities';
 import { IResponse } from 'src/common';
-import { Request } from 'express';
-import { TCreateSession, TSession, TSessions } from './entities';
+import { Response, Request } from 'express';
+import {
+  TCreateSession,
+  TSession,
+  TSessionDto,
+  TSessionReturnedObject,
+  TSessions,
+  TUpdateSession,
+} from './entities';
 
 export interface IAuthController {
   signup(
@@ -9,30 +16,34 @@ export interface IAuthController {
   ): Promise<IResponse<null>>;
   signin(
     data: Pick<User, 'email' | 'password'>,
-  ): Promise<IResponse<{ access_token: string }>>;
-  signout(req: Request): Promise<IResponse<void>>;
-  refresh(req: Request): Promise<IResponse<{ access_token: string }>>;
+    res: Response,
+  ): Promise<IResponse<TSessionDto>>;
+  signout(sessionToken: string, res: Response): Promise<IResponse<null>>;
+  refresh(sessionToken: string, res: Response): Promise<IResponse<TSessionDto>>;
 }
 
 export interface IAuthService {
   signup(data: Pick<User, 'email' | 'name' | 'password'>): Promise<void>;
-  signin(data: Pick<User, 'email' | 'password'>): Promise<string>;
+  signin(data: Pick<User, 'email' | 'password'>): Promise<TUser>;
 }
 
 export interface ISessionService {
-  create(userId: string): Promise<TSession>;
-  get(sessionId: string): Promise<TSession>;
-  getAllForUserByUserId(userId): Promise<TSessions>;
-  verify(hashedToken, token: string): boolean;
+  create(userId: string): Promise<TSessionReturnedObject>;
+  refreshSession(sessionToken: string): Promise<TSessionReturnedObject>;
   delete(sessionId: string): Promise<void>;
-  deleteAllForUser(userId: string): Promise<void>;
-  genToken(): string;
-  hashToken(token: string): string;
-  createSessionToken(hashedToken: string, sessionId: string): string;
-  destructorSessionToken(sessionToken: string): [string, string];
 }
 
 export interface ISessionRepo {
   getAllForUserByUserId(userId: string): Promise<TSessions>;
   create(data: TCreateSession): Promise<TSession>;
+  updateBySid(data: TUpdateSession, sid: string): Promise<TSession>;
+  deleteBySid(sid: string): Promise<TSession>;
+}
+
+export interface ISessionUtils {
+  genToken(): string;
+  hashToken(token: string): string;
+  createSessionToken(token: string, sessionId: string): string;
+  destructorSessionToken(sessionToken: string): [string, string];
+  verify(sessionToken: string, session: TSession): void;
 }

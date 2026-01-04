@@ -1,0 +1,4 @@
+export const SESSION = {
+  MAXIMUMSESSIONS: 3,
+  EXPIRATION_TIME: 1000 * 60 * 60 * 24 * 2,
+};

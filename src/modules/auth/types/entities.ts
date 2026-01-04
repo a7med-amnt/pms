@@ -8,3 +8,13 @@ export type TCreateSession = {
   rotation: Date;
   hashedToken: string;
 };
+export type TUpdateSession = {
+  rotation: Date;
+  hashedToken: string;
+};
+export type TSessionReturnedObject = {
+  sessionToken: string;
+  accessToken: string;
+};
+
+export type TSessionDto = { accessToken: string };
